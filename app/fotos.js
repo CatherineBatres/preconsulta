@@ -58,9 +58,9 @@ export default function Fotos({ fotos, onCambiar, tipo, titulo, ayuda, deshabili
   return (
     <div className="mt-4" data-fotos={tipo}>
       <p className={`block text-sm font-medium text-slate-700`}>
-        {titulo} <span className="font-normal text-slate-500">(opcional, hasta {MAX_FOTOS})</span>
+        {titulo} <span className="font-normal text-slate-600">(opcional, hasta {MAX_FOTOS})</span>
       </p>
-      <p className="mt-1 text-sm text-slate-500">{ayuda}</p>
+      <p className="mt-1 text-sm text-slate-600">{ayuda}</p>
 
       {propias.length > 0 && (
         <ul className="mt-3 grid grid-cols-3 gap-2">

@@ -1,12 +1,12 @@
 # Pruebas
 
-**Pruebas unitarias** (34): revisan los ayudantes de la ficha (incluido el motivo con su tiempo de evolución, la detección de un "sí" sin detalle y el orden de los antecedentes el aviso de fotos en el mensaje de texto, la escala de intensidad, las mediciones cuándo aplica la sección gineco-obstétrica y el porcentaje de avance), las reglas de las preguntas, la ficha guardada, la edición de antecedentes y el historial, con el ejecutor de pruebas que trae Node. No necesitan navegador ni llave:
+**Pruebas unitarias** (40): revisan los ayudantes de la ficha (incluido el motivo con su tiempo de evolución, la detección de un "sí" sin detalle y el orden de los antecedentes el aviso de fotos en el mensaje de texto, la escala de intensidad, las mediciones cuándo aplica la sección gineco-obstétrica y el porcentaje de avance), las reglas de las preguntas, la ficha guardada, la edición de antecedentes y el historial, el enlace del servicio y su número de WhatsApp, quién llena la ficha, y el límite por IP y por origen, con el ejecutor de pruebas que trae Node. No necesitan navegador ni llave:
 
 ```bash
 npm test
 ```
 
-**Pruebas de punta a punta** (18): abren la app real en un Chrome del tamaño de un teléfono, con un micrófono simulado, y recorren:
+**Pruebas de punta a punta** (25): abren la app real en un Chrome del tamaño de un teléfono, con un micrófono simulado, y recorren:
 - una primera vez que recorre el paso 1 por pantallas (con Atrás), dos rondas de preguntas con avance y ánimo, las respuestas rápidas y la marca "Sin respuesta", el PDF y el guardado en el teléfono;
 - el motivo elegido con un toque ("Fiebre de 5 días de evolución"), que ninguna ronda de la IA puede cambiar;
 - la repregunta cuando el paciente responde solo "sí", los botones de enfermedades y la ocupación;
@@ -21,7 +21,12 @@ npm test
 - en el teléfono, que la grabación no use el reconocimiento de voz;
 - en computadora, la transcripción en vivo, volver a escuchar y grabar de nuevo (con un reconocimiento de voz simulado), y la grabación en un navegador sin reconocimiento de voz;
 - el aviso de alarma y el mensaje de error cuando la IA llega a su límite;
-- el tutorial de bienvenida (dos pruebas).
+- el tutorial de bienvenida (dos pruebas);
+- el enlace y el QR del servicio, el número de WhatsApp incompleto, y una ficha llenada por un familiar que muestra para quién es, quién la llenó y se envía al WhatsApp del servicio;
+- el consentimiento antes del primer envío a la IA (con "Volver" no se envía nada);
+- escuchar la pregunta en voz alta (con una voz simulada);
+- continuar sin relato cuando ya se eligió motivo, lugar e intensidad;
+- el tutorial completo con letra al 130% en un teléfono de 360 px, sin nada que se salga de la pantalla.
 
 Nunca llaman a Google: `tests/gemini-falso.mjs` es un servidor pequeño que imita la API de Gemini, y Playwright apunta la app hacia él con `GOOGLE_GEMINI_BASE_URL`. La primera vez, instala el navegador de pruebas:
 
@@ -30,6 +35,8 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El comando compila la app, levanta la IA simulada en el puerto 3222 y la app en el 3100, y corre `tests/e2e/preconsulta.spec.mjs` (flujo completo) y `tests/e2e/tutorial.spec.mjs` (tutorial de bienvenida). En `preconsulta.spec.mjs` el tutorial se marca como visto antes de cada prueba para que no tape la pantalla.
+El comando compila la app, levanta la IA simulada en el puerto 3222 y la app en el 3100, y corre `tests/e2e/preconsulta.spec.mjs` (flujo completo), `tests/e2e/servicio.spec.mjs` (etapa 3) y `tests/e2e/tutorial.spec.mjs` (tutorial de bienvenida). En `preconsulta.spec.mjs` el tutorial y el consentimiento se marcan como vistos antes de cada prueba para que no tapen la pantalla.
+
+**Auditoría de usabilidad** (`tests/auditoria/auditoria.mjs`): recorre la app como tres perfiles simulados y revisa accesibilidad, tamaño de botones y de letra. Cómo correrla y resultados en [auditoria.md](auditoria.md).
 
 Ver también: [Volver al README](../README.es.md)

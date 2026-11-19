@@ -263,20 +263,20 @@ export default function Grabadora({
 
           {grabando && (
             <div className="mt-4 rounded-lg border border-slate-200 bg-white px-3 py-2.5">
-              <p className="text-xs font-medium text-slate-500">
+              <p className="text-sm font-medium text-slate-600">
                 {estadoVivo === "telefono" ? "Grabando" : "Transcripción en vivo"}
               </p>
               <p className="mt-1 min-h-12 text-base text-slate-900" aria-live="polite" data-transcripcion-en-vivo>
                 {estadoVivo === "telefono" ? (
-                  <span className="text-sm text-slate-500">
+                  <span className="text-sm text-slate-600">
                     Te estamos escuchando. Al terminar podrás oír tu grabación y repetirla si quieres.
                   </span>
                 ) : estadoVivo === "no-disponible" ? (
-                  <span className="text-sm text-slate-500">
+                  <span className="text-sm text-slate-600">
                     Este navegador no muestra el texto mientras hablas, pero tu audio se graba igual.
                   </span>
                 ) : estadoVivo === "error" && !textoFinal ? (
-                  <span className="text-sm text-slate-500">
+                  <span className="text-sm text-slate-600">
                     No pudimos mostrar el texto en vivo, pero tu audio se graba igual.
                   </span>
                 ) : textoFinal || textoProvisional ? (
@@ -304,7 +304,7 @@ export default function Grabadora({
           <audio controls src={audio.url} className="w-full" />
           {transcripcionGuardada && (
             <div className="rounded-lg border border-slate-200 bg-white px-3 py-2.5">
-              <p className="text-xs font-medium text-slate-500">Lo que entendimos (aproximado)</p>
+              <p className="text-sm font-medium text-slate-600">Lo que entendimos (aproximado)</p>
               <p className="mt-1 text-base text-slate-900" data-transcripcion>
                 {transcripcionGuardada}
               </p>
@@ -323,7 +323,7 @@ export default function Grabadora({
               type="button"
               onClick={borrar}
               disabled={deshabilitada}
-              className="text-sm font-medium text-teal-800 underline underline-offset-2 hover:text-teal-900 disabled:opacity-50"
+              className="min-h-11 px-2 text-sm font-medium text-teal-800 underline underline-offset-2 hover:text-teal-900 disabled:opacity-50"
             >
               Borrar
             </button>

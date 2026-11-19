@@ -34,7 +34,11 @@ export default defineConfig({
       timeout: 240_000,
       reuseExistingServer: false,
       // La llave es de mentira y la URL apunta a la IA simulada: nunca se llama a Google.
-      env: { GEMINI_API_KEY: "llave-de-prueba", GOOGLE_GEMINI_BASE_URL: `http://localhost:${PUERTO_GEMINI}` },
+      env: {
+        GEMINI_API_KEY: "llave-de-prueba",
+        GOOGLE_GEMINI_BASE_URL: `http://localhost:${PUERTO_GEMINI}`,
+        LIMITE_LLAMADAS_POR_HORA: "1000", // las pruebas hacen muchas llamadas seguidas desde la misma IP
+      },
     },
   ],
 });

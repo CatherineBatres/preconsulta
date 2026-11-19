@@ -92,9 +92,11 @@ export default function Tutorial({ abierto, onCerrar, onElegirModo }) {
         aria-modal="true"
         aria-labelledby="tutorial-titulo"
         tabIndex={-1}
-        className="flex max-h-[92vh] w-full max-w-md flex-col overflow-y-auto rounded-t-3xl bg-white p-6 shadow-xl focus:outline-none sm:rounded-3xl"
+        className="flex max-h-[92dvh] w-full max-w-md flex-col rounded-t-3xl bg-white shadow-xl focus:outline-none sm:rounded-3xl"
       >
-        <div className="flex items-center justify-between">
+        {/* Arriba y abajo quedan fijos; solo el contenido hace scroll, para que los botones siempre se vean
+            aunque la letra del teléfono sea grande. */}
+        <div className="flex items-center justify-between gap-3 px-6 pt-6">
           <div className="flex items-center gap-2">
             <Logo className="h-7 w-7" />
             <span className="text-sm font-semibold text-[#0E2A33]">Cómo funciona</span>
@@ -102,14 +104,15 @@ export default function Tutorial({ abierto, onCerrar, onElegirModo }) {
           <button
             type="button"
             onClick={cerrar}
-            className="rounded-full px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-4 focus:ring-slate-300/50"
+            className="min-h-11 shrink-0 rounded-full px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-4 focus:ring-slate-300/50"
           >
             Saltar
           </button>
         </div>
 
+        <div className="min-h-0 flex-1 overflow-y-auto px-6" tabIndex={0} aria-label="Contenido del tutorial" data-tutorial-contenido>
         {!ultima ? (
-          <div className="mt-6" aria-live="polite">
+          <div className="mt-6 pb-2" aria-live="polite">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E6F2F0] text-[#0F766E]">
               <Icono nombre={actual.icono} className="h-7 w-7" />
             </div>
@@ -127,7 +130,7 @@ export default function Tutorial({ abierto, onCerrar, onElegirModo }) {
             )}
           </div>
         ) : (
-          <div className="mt-6" aria-live="polite">
+          <div className="mt-6 pb-2" aria-live="polite">
             <h2 id="tutorial-titulo" className="text-2xl leading-tight font-semibold text-[#0E2A33]">
               ¿Qué tipo de consulta es?
             </h2>
@@ -169,8 +172,9 @@ export default function Tutorial({ abierto, onCerrar, onElegirModo }) {
             </div>
           </div>
         )}
+        </div>
 
-        <div className="mt-6 flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E3ECEE] px-6 pt-4 pb-6">
           <div className="flex gap-1.5" aria-hidden="true">
             {[...PANTALLAS, null].map((_, i) => (
               <span
@@ -181,7 +185,7 @@ export default function Tutorial({ abierto, onCerrar, onElegirModo }) {
               />
             ))}
           </div>
-          <div className="flex gap-2">
+          <div className="ml-auto flex flex-wrap gap-2">
             {pantalla > 0 && (
               <button
                 type="button"

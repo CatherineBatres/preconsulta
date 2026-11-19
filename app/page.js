@@ -6,6 +6,8 @@ import Fotos from "./fotos";
 import { EscalaNumerica, EscalaOpciones } from "./escala";
 import MapaDelCuerpo from "./cuerpo";
 import Tutorial, { tutorialVisto } from "./tutorial";
+import BotonEscuchar from "./escuchar";
+import Consentimiento, { consentimientoDado, guardarConsentimiento } from "./consentimiento";
 import { Icono, Logo } from "./marca";
 import {
   aplicarRespuestas,
@@ -36,6 +38,7 @@ import {
 } from "@/lib/ficha";
 import { actualizarBase, borrarFichaGuardada, guardarFicha, leerFichaGuardada } from "@/lib/almacen";
 import { crearArchivoPdf, precargarPdf } from "@/lib/pdf";
+import { leerDestino, nombreDelDestino, QUIEN_LLENA } from "@/lib/destino";
 
 const PASOS = ["Cuéntanos", "Preguntas", "Tu ficha"];
 const DATOS_VACIOS = { nombre: "", edad: "", sexo: "", contacto: "", ocupacion: "", municipio: "" };
@@ -106,7 +109,7 @@ const botonSecundario = `${boton} border border-slate-300 bg-white text-slate-80
 const botonChico =
   "min-h-11 rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-4 focus:ring-slate-400/30 disabled:opacity-60";
 const enlace =
-  "text-sm font-medium text-teal-800 underline underline-offset-2 hover:text-teal-900 disabled:opacity-60";
+  "inline-flex min-h-11 items-center text-sm font-medium text-teal-800 underline underline-offset-2 hover:text-teal-900 disabled:opacity-60";
 
 // Estilos de la hoja de la ficha: cada dato se lee como texto y se edita al tocarlo.
 const datoHoja =
@@ -176,7 +179,7 @@ function DatosGenerales({ datos, onChange }) {
       </div>
       <div>
         <label htmlFor="ocupacion" className={etiqueta}>
-          Ocupación <span className="font-normal text-slate-500">(opcional)</span>
+          Ocupación <span className="font-normal text-slate-600">(opcional)</span>
         </label>
         <input
           id="ocupacion"
@@ -191,7 +194,7 @@ function DatosGenerales({ datos, onChange }) {
       </div>
       <div>
         <label htmlFor="municipio" className={etiqueta}>
-          Municipio donde vives <span className="font-normal text-slate-500">(opcional)</span>
+          Municipio donde vives <span className="font-normal text-slate-600">(opcional)</span>
         </label>
         <input
           id="municipio"
@@ -207,7 +210,7 @@ function DatosGenerales({ datos, onChange }) {
       </div>
       <div>
         <label htmlFor="contacto" className={etiqueta}>
-          Teléfono o correo <span className="font-normal text-slate-500">(opcional)</span>
+          Teléfono o correo <span className="font-normal text-slate-600">(opcional)</span>
         </label>
         <input
           id="contacto"
@@ -316,6 +319,51 @@ function MotivoDeConsulta({ motivo, onCambiar, deshabilitado }) {
             deshabilitado={deshabilitado}
           />
         </div>
+      )}
+    </section>
+  );
+}
+
+// "¿Quién llena esta ficha?": el propio paciente, un familiar o enfermería (modo asistido).
+// Cambia el trato en pantalla y queda escrito en la ficha.
+function SelectorQuienLlena({ valor, onElegir, deshabilitado }) {
+  return (
+    <section className={tarjeta}>
+      <h2 id="quien-titulo" className="text-lg font-semibold">
+        ¿Quién llena esta ficha?
+      </h2>
+      <div className="mt-4 flex flex-col gap-2" role="radiogroup" aria-labelledby="quien-titulo" data-quien-llena>
+        {QUIEN_LLENA.map((opcion) => {
+          const elegida = valor === opcion.id;
+          return (
+            <button
+              key={opcion.id}
+              type="button"
+              role="radio"
+              aria-checked={elegida}
+              disabled={deshabilitado}
+              onClick={() => onElegir(opcion.id)}
+              className={`flex min-h-12 items-center gap-3 rounded-xl border px-4 py-2 text-left text-base font-medium transition focus:outline-none focus:ring-4 focus:ring-marca/25 ${
+                elegida ? "border-marca bg-marca-suave/60 text-tinta ring-1 ring-marca" : "border-borde bg-white text-tinta hover:bg-slate-50"
+              }`}
+            >
+              <span
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
+                  elegida ? "border-marca" : "border-slate-400"
+                }`}
+                aria-hidden="true"
+              >
+                {elegida && <span className="h-2.5 w-2.5 rounded-full bg-marca" />}
+              </span>
+              {opcion.nombre}
+            </button>
+          );
+        })}
+      </div>
+      {valor !== "paciente" && (
+        <p className="mt-3 text-sm text-slate-700">
+          Responde sobre el paciente. Las preguntas hablarán de él o ella en tercera persona.
+        </p>
       )}
     </section>
   );
@@ -442,7 +490,7 @@ function FichaGuardada({ registro, onBorrar, onCambiarBase }) {
             const valor = registro.base[id];
             return (
               <div key={id} className="contents">
-                <dt className="font-medium text-slate-500">{nombre}</dt>
+                <dt className="font-medium text-slate-600">{nombre}</dt>
                 <dd className={valor ? "text-slate-900" : "italic text-slate-400"} data-base={id}>
                   {valor || "No registrado"}
                 </dd>
@@ -468,7 +516,7 @@ function FichaGuardada({ registro, onBorrar, onCambiarBase }) {
             <li key={visita.fecha} className="text-sm">
               <p className="font-medium text-slate-900">
                 {fechaLegible(visita.fecha)}
-                <span className="font-normal text-slate-500">
+                <span className="font-normal text-slate-600">
                   {" "}· {visita.modo === "control" ? "Control" : "Primera vez"}
                 </span>
               </p>
@@ -490,12 +538,17 @@ function FichaGuardada({ registro, onBorrar, onCambiarBase }) {
 // La ficha como hoja clínica: mismas secciones y numeración que el PDF.
 const NOMBRE_FOTO = { medicamento: "Medicamento" };
 
-function HojaDeFicha({ modo, anterior, datos, onDato, ficha, onFicha, fecha, fotos = [] }) {
+function HojaDeFicha({ modo, anterior, datos, onDato, ficha, onFicha, fecha, fotos = [], destino, llenadaPor }) {
   return (
     <section className="overflow-hidden rounded-md border border-slate-300 bg-white shadow-sm">
       <div className="border-t-4 border-teal-700 px-3 pt-3 pb-3">
         <h2 className="text-lg font-semibold">{MODOS[modo].tituloFicha}</h2>
-        <p className="text-sm text-slate-500">{fecha}</p>
+        <p className="text-sm text-slate-600">{fecha}</p>
+        {destino && (
+          <p className="mt-1 text-sm font-semibold text-teal-900" data-para>
+            Para: {nombreDelDestino(destino)}
+          </p>
+        )}
       </div>
 
       <h3 className={tituloHoja}>{tituloNumerado(0, "Datos generales")}</h3>
@@ -583,6 +636,12 @@ function HojaDeFicha({ modo, anterior, datos, onDato, ficha, onFicha, fecha, fot
           className={datoHoja}
         />
       </div>
+      <div className={filaHoja}>
+        <span className={etiquetaHoja}>Llenada por</span>
+        <p className="px-3 py-2.5 text-base text-slate-900" data-llenada-por>
+          {llenadaPor}
+        </p>
+      </div>
 
       {seccionesPara(modo, datos).map((seccion, i) => (
         <div key={seccion.titulo}>
@@ -640,7 +699,7 @@ function HojaDeFicha({ modo, anterior, datos, onDato, ficha, onFicha, fecha, fot
               <li key={foto.id}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- foto local del paciente */}
                 <img src={foto.url} alt={`${NOMBRE_FOTO[foto.tipo]} ${i + 1}`} className="aspect-square w-full rounded object-cover" />
-                <p className="mt-1 text-xs text-slate-600">{NOMBRE_FOTO[foto.tipo]}</p>
+                <p className="mt-1 text-sm text-slate-600">{NOMBRE_FOTO[foto.tipo]}</p>
               </li>
             ))}
           </ul>
@@ -679,11 +738,16 @@ export default function Home() {
   const [fotos, setFotos] = useState([]); // fotos de medicamentos: { id, tipo, url, ancho, alto }; solo van al PDF
   const [pantalla, setPantalla] = useState("tipo"); // pantalla del paso 1
   const [lugares, setLugares] = useState([]); // lugares del cuerpo tocados en el mapa
+  const [quienLlena, setQuienLlena] = useState("paciente"); // "paciente" | "familiar" | "enfermeria"
+  const [destino, setDestino] = useState(null); // servicio o consultorio del enlace: { para, area, whatsapp }
+  const [pidiendoConsentimiento, setPidiendoConsentimiento] = useState(false);
 
   // El tutorial se muestra solo la primera vez que alguien abre la app en este teléfono.
+  // El destino (servicio o consultorio) viene en el enlace o en el QR de la sala de espera.
   useEffect(() => {
-    // Se lee después de mostrar la página, porque el servidor no conoce el localStorage.
+    // Se lee después de mostrar la página, porque el servidor no conoce el localStorage ni la URL.
     const espera = setTimeout(() => {
+      setDestino(leerDestino(window.location.search));
       if (!tutorialVisto()) setTutorialAbierto(true);
     }, 0);
     return () => clearTimeout(espera);
@@ -701,6 +765,11 @@ export default function Home() {
   const medicionesTexto = textoMediciones(mediciones);
   const lugaresTexto = modo === "primera" ? lugares.join(", ") : "";
   const esControl = modo === "control";
+  const porOtraPersona = quienLlena !== "paciente";
+  const llenadaPor = QUIEN_LLENA.find((q) => q.id === quienLlena)?.enFicha ?? QUIEN_LLENA[0].enFicha;
+  const opcionesPdf = { modo, anterior, fotos, destino, quienLlena };
+  // Si ya eligió el motivo con un toque y además el lugar o la intensidad, el relato libre es opcional.
+  const relatoOpcional = !esControl && Boolean(motivoElegido) && (lugares.length > 0 || motivo.intensidad > 0);
 
   // Motivo, intensidad, mediciones y "cómo se siente" se eligieron con un toque: la IA no los cambia.
   function fijarElegidos(ficha) {
@@ -784,6 +853,7 @@ export default function Home() {
     cuerpo.set("edad", datos.edad);
     cuerpo.set("sexo", datos.sexo);
     cuerpo.set("ocupacion", datos.ocupacion); // la ocupación sí ayuda a la IA; el nombre y el contacto no
+    cuerpo.set("quienLlena", quienLlena);
     if (modo === "control" && guardada) {
       cuerpo.set(
         "base",
@@ -836,6 +906,11 @@ export default function Home() {
   async function analizar() {
     if (!audio && !texto.trim() && !motivoElegido) {
       setError("Elige por qué consultas, graba un audio o escribe qué te sucede para continuar.");
+      return;
+    }
+    // La primera vez, antes de enviar algo a la IA, se explica qué se envía y qué no.
+    if (!consentimientoDado()) {
+      setPidiendoConsentimiento(true);
       return;
     }
     setCargando(true);
@@ -987,7 +1062,7 @@ export default function Home() {
   async function descargarPdf() {
     setAviso("");
     try {
-      descargar(await crearArchivoPdf(datos, ficha, { modo, anterior, fotos }));
+      descargar(await crearArchivoPdf(datos, ficha, opcionesPdf));
     } catch {
       setAviso("No se pudo crear el PDF. Intenta de nuevo.");
     }
@@ -997,12 +1072,12 @@ export default function Home() {
   async function compartirPdf() {
     setAviso("");
     try {
-      const archivo = await crearArchivoPdf(datos, ficha, { modo, anterior, fotos });
+      const archivo = await crearArchivoPdf(datos, ficha, opcionesPdf);
       if (navigator.canShare?.({ files: [archivo] })) {
         await navigator.share({
           files: [archivo],
           title: MODOS[modo].tituloFicha,
-          text: "Le comparto mi ficha previa a la consulta.",
+          text: porOtraPersona ? "Le comparto la ficha previa a la consulta del paciente." : "Le comparto mi ficha previa a la consulta.",
         });
       } else {
         descargar(archivo);
@@ -1042,18 +1117,21 @@ export default function Home() {
     setFicha(fichaVacia());
     setAlarma("");
     setFotos([]);
+    setQuienLlena("paciente");
     irA(0);
   }
 
   const asunto = `${MODOS[modo].tituloFicha}${datos.nombre ? ` - ${datos.nombre}` : ""}`;
-  const enlaceWhatsApp =
-    paso === 2
-      ? `https://wa.me/?text=${encodeURIComponent(fichaComoTexto(datos, ficha, { modo, anterior, fotos: fotos.length }))}`
-      : "#";
+  const opcionesTexto = { modo, anterior, fotos: fotos.length, destino, quienLlena };
+  const textoWhatsApp = paso === 2 ? encodeURIComponent(fichaComoTexto(datos, ficha, opcionesTexto)) : "";
+  const enlaceWhatsApp = paso === 2 ? `https://wa.me/?text=${textoWhatsApp}` : "#";
+  // Con el enlace del servicio, la ficha va directo a su WhatsApp, sin buscar el contacto.
+  const enlaceWhatsAppDestino =
+    paso === 2 && destino?.whatsapp ? `https://wa.me/${destino.whatsapp}?text=${textoWhatsApp}` : "";
   const enlaceCorreo =
     paso === 2
       ? `mailto:?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(
-          fichaComoTexto(datos, ficha, { negritas: false, modo, anterior, fotos: fotos.length })
+          fichaComoTexto(datos, ficha, { ...opcionesTexto, negritas: false })
         )}`
       : "#";
 
@@ -1089,18 +1167,18 @@ export default function Home() {
   return (
     <main className="min-h-screen flex-1 bg-fondo font-sans text-tinta">
       <header className="sticky top-0 z-30 border-b border-borde bg-white/90 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <Logo className="h-9 w-9" />
-            <div className="leading-tight">
+        <div className="mx-auto flex w-full max-w-xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Logo className="h-9 w-9 shrink-0" />
+            <div className="min-w-0 leading-tight">
               <h1 className="text-lg font-semibold">PreConsulta</h1>
-              <p className="text-xs text-slate-500">Tu ficha médica antes de la cita</p>
+              <p className="text-sm text-slate-600">Tu ficha médica antes de la cita</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setTutorialAbierto(true)}
-            className="min-h-10 shrink-0 rounded-full border border-borde px-3.5 text-sm font-medium text-tinta transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-marca/25"
+            className="min-h-11 rounded-full border border-borde px-3.5 text-sm font-medium text-tinta transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-marca/25"
           >
             ¿Cómo funciona?
           </button>
@@ -1116,13 +1194,29 @@ export default function Home() {
         }}
       />
 
+      <Consentimiento
+        abierto={pidiendoConsentimiento}
+        porOtraPersona={porOtraPersona}
+        onCancelar={() => setPidiendoConsentimiento(false)}
+        onAceptar={() => {
+          guardarConsentimiento();
+          setPidiendoConsentimiento(false);
+          analizar();
+        }}
+      />
+
       <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-6">
+        {destino && (
+          <p className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-base text-teal-900" data-destino>
+            Esta ficha es para: <strong className="font-semibold">{nombreDelDestino(destino)}</strong>
+          </p>
+        )}
         <ol className="flex items-center gap-2" aria-label="Pasos">
           {PASOS.map((nombre, i) => (
             <li
               key={nombre}
               aria-current={i === paso ? "step" : undefined}
-              className={`flex items-center gap-2 ${i < PASOS.length - 1 ? "flex-1" : ""}`}
+              className={`flex min-w-0 items-center gap-2 ${i < PASOS.length - 1 ? "flex-1" : ""}`}
             >
               <span
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
@@ -1130,12 +1224,17 @@ export default function Home() {
                     ? "bg-marca text-white"
                     : i === paso
                       ? "bg-marca text-white ring-4 ring-marca/15"
-                      : "border border-borde bg-white text-slate-500"
+                      : "border border-slate-400 bg-white text-slate-700"
                 }`}
               >
                 {i < paso ? "✓" : i + 1}
               </span>
-              <span className={`text-sm font-medium ${i === paso ? "text-tinta" : "text-slate-500"}`}>
+              {/* En pantallas angostas solo se lee el nombre del paso actual, para que no se corte. */}
+              <span
+                className={`min-w-0 text-sm leading-tight font-medium whitespace-nowrap ${
+                  i === paso ? "text-tinta" : "hidden text-slate-700 min-[420px]:inline"
+                }`}
+              >
                 {nombre}
               </span>
               {i < PASOS.length - 1 && (
@@ -1163,13 +1262,17 @@ export default function Home() {
                   onClick={() => irAPantalla(id)}
                   aria-label={`Ir a: ${nombre}`}
                   aria-current={id === pantalla ? "step" : undefined}
-                  className={`h-2 flex-1 rounded-full transition-colors focus:outline-none focus:ring-4 focus:ring-marca/25 ${
-                    i <= indicePantalla ? "bg-marca" : "bg-slate-200 hover:bg-slate-300"
-                  }`}
-                />
+                  className="group flex h-8 flex-1 items-center rounded-full focus:outline-none focus:ring-4 focus:ring-marca/25"
+                >
+                  <span
+                    className={`block h-2 w-full rounded-full transition-colors ${
+                      i <= indicePantalla ? "bg-marca" : "bg-slate-300 group-hover:bg-slate-400"
+                    }`}
+                  />
+                </button>
               ))}
             </nav>
-            <p className="-mt-3 text-sm text-slate-500">
+            <p className="-mt-3 text-sm text-slate-700">
               {indicePantalla + 1} de {pantallas.length} ·{" "}
               <span className="font-medium text-tinta">{pantallas[indicePantalla][1]}</span>
             </p>
@@ -1183,6 +1286,7 @@ export default function Home() {
                     inmediato.
                   </p>
                   <SelectorDeModo modo={modo} onElegir={elegirModo} deshabilitado={cargando} />
+                  <SelectorQuienLlena valor={quienLlena} onElegir={setQuienLlena} deshabilitado={cargando} />
                   {esControl && guardada && (
                     <FichaGuardada registro={guardada} onBorrar={borrarGuardada} onCambiarBase={cambiarBase} />
                   )}
@@ -1199,9 +1303,11 @@ export default function Home() {
 
               {pantalla === "datos" && (
                 <section className={tarjeta}>
-                  <h2 className="text-lg font-semibold">Tus datos</h2>
+                  <h2 className="text-lg font-semibold">{porOtraPersona ? "Datos del paciente" : "Tus datos"}</h2>
                   <p className="mt-1 text-sm text-slate-600">
-                    Tu nombre, tu municipio y tu contacto no se envían a la IA: solo van en la ficha para tu médico.
+                    {porOtraPersona
+                      ? "El nombre, el municipio y el contacto del paciente no se envían a la IA: solo van en la ficha."
+                      : "Tu nombre, tu municipio y tu contacto no se envían a la IA: solo van en la ficha para tu médico."}
                   </p>
                   <DatosGenerales datos={datos} onChange={cambiarDato} />
                 </section>
@@ -1212,7 +1318,7 @@ export default function Home() {
                   <MotivoDeConsulta motivo={motivo} onCambiar={setMotivo} deshabilitado={cargando} />
                   <section className={tarjeta}>
                     <h2 className="text-lg font-semibold">
-                      ¿Dónde te molesta? <span className="text-sm font-normal text-slate-500">(opcional)</span>
+                      ¿Dónde te molesta? <span className="text-sm font-normal text-slate-600">(opcional)</span>
                     </h2>
                     <p className="mt-1 text-sm text-slate-600">Toca una o varias partes del cuerpo.</p>
                     <MapaDelCuerpo elegidos={lugares} onCambiar={setLugares} titulo="" deshabilitado={cargando} />
@@ -1223,7 +1329,7 @@ export default function Home() {
               {pantalla === "medidas" && (
                 <section className={tarjeta} data-mediciones>
                   <h2 className="text-lg font-semibold">
-                    ¿Te mediste algo en casa? <span className="text-sm font-normal text-slate-500">(opcional)</span>
+                    ¿Te mediste algo en casa? <span className="text-sm font-normal text-slate-600">(opcional)</span>
                   </h2>
                   <p className="mt-1 text-sm text-slate-600">
                     Si tienes termómetro, tensiómetro o glucómetro, anota lo que marcó. Si no, toca Siguiente.
@@ -1232,7 +1338,7 @@ export default function Home() {
                     {MEDICIONES.map((m) => (
                       <div key={m.id}>
                         <label htmlFor={`medicion-${m.id}`} className={etiqueta}>
-                          {m.etiqueta} <span className="font-normal text-slate-500">({m.unidad})</span>
+                          {m.etiqueta} <span className="font-normal text-slate-600">({m.unidad})</span>
                         </label>
                         <input
                           id={`medicion-${m.id}`}
@@ -1253,8 +1359,26 @@ export default function Home() {
               {pantalla === "relato" && (
                 <section className={tarjeta}>
                   <h2 className="text-lg font-semibold">
-                    {esControl ? PREGUNTA_DE_CONTROL : motivo.eleccion ? "Ahora cuéntanos qué pasó" : "Cuéntanos qué te sucede"}
+                    {esControl
+                      ? PREGUNTA_DE_CONTROL
+                      : porOtraPersona
+                        ? motivo.eleccion
+                          ? "Ahora cuéntenos qué le pasó al paciente"
+                          : "Cuéntenos qué le sucede al paciente"
+                        : motivo.eleccion
+                          ? "Ahora cuéntanos qué pasó"
+                          : "Cuéntanos qué te sucede"}
                   </h2>
+                  {relatoOpcional && (
+                    <p
+                      className="mt-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-base text-teal-900"
+                      data-relato-opcional
+                    >
+                      Ya tenemos lo principal: el motivo{lugares.length > 0 ? ", dónde molesta" : ""}
+                      {motivo.intensidad ? " y qué tan fuerte es" : ""}. Contar qué pasó es opcional; puedes continuar sin
+                      relato.
+                    </p>
+                  )}
                   <p className="mt-1 mb-4 text-sm text-slate-600">
                     {esControl
                       ? "Cuéntanos si mejoraste, si algo cambió y si pudiste seguir las indicaciones. Puedes grabar un audio, escribirlo, o ambos."
@@ -1311,7 +1435,11 @@ export default function Home() {
               )}
               {pantalla === "relato" ? (
                 <button type="button" onClick={analizar} disabled={cargando} className={`${botonPrincipal} flex-[2]`}>
-                  {cargando ? "Analizando lo que nos contaste…" : "Continuar"}
+                  {cargando
+                    ? "Analizando lo que nos contaste…"
+                    : relatoOpcional && !audio && !texto.trim()
+                      ? "Continuar sin relato"
+                      : "Continuar"}
                 </button>
               ) : (
                 <button
@@ -1328,7 +1456,7 @@ export default function Home() {
                 </button>
               )}
             </div>
-            {cargando && <p className="-mt-2 text-center text-sm text-slate-500">Puede tardar unos segundos.</p>}
+            {cargando && <p className="-mt-2 text-center text-sm text-slate-600">Puede tardar unos segundos.</p>}
           </>
         )}
 
@@ -1358,7 +1486,7 @@ export default function Home() {
               <div className="flex items-center gap-3">
                 <p className="shrink-0 text-sm font-medium text-teal-800">
                   Pregunta {actual + 1} de {preguntas.length}
-                  {ronda > 1 && <span className="text-slate-500"> · ronda {ronda}</span>}
+                  {ronda > 1 && <span className="text-slate-600"> · ronda {ronda}</span>}
                 </p>
                 <div className="flex flex-1 gap-1" aria-hidden="true">
                   {preguntas.map((_, i) => (
@@ -1373,6 +1501,7 @@ export default function Home() {
               <h2 className="mt-4 text-2xl leading-snug font-semibold" aria-live="polite">
                 {preguntas[actual].pregunta}
               </h2>
+              <BotonEscuchar texto={preguntas[actual].pregunta} />
 
               <div className="mt-5">
                 <Grabadora
@@ -1532,15 +1661,32 @@ export default function Home() {
               onFicha={(id, valor) => setFicha((f) => ({ ...f, [id]: valor }))}
               fecha={fecha}
               fotos={fotos}
+              destino={destino}
+              llenadaPor={llenadaPor}
             />
 
             <section className={tarjeta}>
-              <h2 className="text-lg font-semibold">Envíala a tu médico</h2>
+              <h2 className="text-lg font-semibold">
+                {destino ? `Envíala a ${destino.para}` : "Envíala a tu médico"}
+              </h2>
               <p className="mt-1 text-sm text-slate-600">
-                Al compartir se abre WhatsApp, tu correo u otra app con el PDF adjunto.
+                {enlaceWhatsAppDestino
+                  ? "Con un toque se abre WhatsApp con la ficha lista para ese número. También puedes compartir el PDF."
+                  : "Al compartir se abre WhatsApp, tu correo u otra app con el PDF adjunto."}
               </p>
               <div className="mt-4 flex flex-col gap-3">
-                <button type="button" onClick={compartirPdf} className={botonPrincipal}>
+                {enlaceWhatsAppDestino && (
+                  <a
+                    href={enlaceWhatsAppDestino}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={botonPrincipal}
+                    data-enviar-destino
+                  >
+                    Enviar a {destino.para} por WhatsApp
+                  </a>
+                )}
+                <button type="button" onClick={compartirPdf} className={enlaceWhatsAppDestino ? botonSecundario : botonPrincipal}>
                   Compartir PDF
                 </button>
                 <button type="button" onClick={descargarPdf} className={botonSecundario}>
@@ -1600,10 +1746,18 @@ export default function Home() {
           </>
         )}
 
-        <footer className="pb-4 text-center text-xs text-slate-500">
-          Tu audio y tus respuestas se procesan con el reconocimiento de voz de tu navegador y con
-          un servicio de IA (Google Gemini) para ordenar la ficha. Esta app no guarda tus datos en
-          ningún servidor: solo quedan en tu teléfono si tú lo pides.
+        <footer className="flex flex-col gap-2 pb-4 text-center text-sm text-slate-600">
+          <p>
+            Tu relato y tus respuestas se procesan con un servicio de IA (Google Gemini) solo para ordenar la ficha. El
+            nombre, el contacto, el municipio y las fotos no se envían. Esta app no guarda tus datos en ningún servidor:
+            solo quedan en tu teléfono si tú lo pides.
+          </p>
+          <p>
+            ¿Trabajas en un servicio de salud?{" "}
+            <a href="/servicio" className="font-medium text-teal-800 underline underline-offset-2">
+              Crea el enlace y el QR para tu sala de espera
+            </a>
+          </p>
         </footer>
       </div>
     </main>

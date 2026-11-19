@@ -2,6 +2,53 @@
 
 Registro de las decisiones del proyecto: qué se decidió, por qué y qué se descartó. Las más recientes van primero.
 
+## 17. Accesibilidad con letra grande, preguntas en voz alta, relato opcional, consentimiento y límite de uso (17 de noviembre de 2026)
+
+**Contexto.** La [auditoría](auditoria.md) del 3 de noviembre mostró que, con la letra del teléfono al 130% en una pantalla de 360 px, la página se salía de la pantalla y el botón "Siguiente" del tutorial quedaba tapado: una persona mayor no podía empezar. Además, 8 de 14 pacientes dijeron que el relato era lo más lento, 10 de 14 desconfían de que pida muchos datos y la ruta de la IA aceptaba llamadas sin límite (issue #2).
+
+**Decisión.**
+- El encabezado y la barra de pasos ya no se salen de la pantalla. El tutorial y el consentimiento hacen scroll por dentro, con los botones fijos abajo.
+- La escala del 1 al 10 va en dos filas de 5, con botones de al menos 44 px. El mapa del cuerpo es más grande, tiene una lista de zonas con botones grandes y, de espalda, se dibuja con columna y omóplatos para que no parezca el abdomen.
+- Se oscurecieron los grises y no queda texto de menos de 14 px.
+- Botón **"Escuchar la pregunta"**, con la voz del propio teléfono (no se envía nada a internet).
+- Si el paciente ya eligió el motivo y además el lugar o la intensidad, el relato es opcional: el botón dice **"Continuar sin relato"**.
+- **Consentimiento** antes del primer envío a la IA: qué se envía, qué nunca sale del teléfono y que la persona decide a quién enviarla. Se recuerda en el teléfono.
+- El PDF se nombra con la fecha y la hora, no con el nombre del paciente.
+- **Límite de uso** en `/api/ficha`: hasta 60 llamadas por hora por IP (variable `LIMITE_LLAMADAS_POR_HORA`) y rechazo de llamadas desde otras páginas.
+
+**Por qué.** Son las barreras que más frenan a quien más necesita la app, y la protección mínima de la llave antes de las rondas de prueba.
+
+**Qué se descartó.** Un captcha (agrega una barrera justo para adultos mayores) y una base de datos para contar llamadas (por ahora basta la memoria del servidor más el firewall de Vercel y un tope de gasto).
+
+**Cómo se verifica.** `tests/auditoria/auditoria.mjs` termina con 0 barreras y 0 fallas de axe en los tres perfiles, incluida Doña Rosa con letra al 130% en 360 px; pruebas de punta a punta del consentimiento, la voz, el relato opcional y el tutorial con letra grande.
+
+## 16. Enlace y QR del servicio, y "¿Quién llena esta ficha?" (17 de noviembre de 2026)
+
+**Contexto.** La crítica principal de la etapa 2 fue que llenar la ficha y luego buscar a quién enviarla es "doble trabajo". Además, en una preconsulta real suele ayudar enfermería o un familiar, y la app no distinguía quién responde (issue #1).
+
+**Decisión.**
+- La página **`/servicio`** genera un enlace y un código QR con el nombre del servicio, el área y su WhatsApp. Esos datos viajan dentro del enlace (`/?para=…&area=…&wa=…`): no hay base de datos.
+- Quien abre el enlace ve desde el inicio **"Esta ficha es para: …"**. Al terminar, un botón abre WhatsApp con la ficha lista para ese número. El PDF y el texto dicen "Para: …".
+- En la primera pantalla se elige **"¿Quién llena esta ficha?"**: el propio paciente, un familiar o acompañante, o personal de enfermería (modo asistido). Cambia el trato en pantalla, la IA pregunta sobre el paciente en tercera persona y queda escrito en la ficha y el PDF ("Llenada por").
+
+**Por qué.** Quita el paso de buscar el contacto y prepara la ronda en sala de espera con enfermería, sin guardar datos en un servidor.
+
+**Qué se descartó.** Cuentas de servicio con base de datos y la API de WhatsApp Business (más costo, más datos guardados y aprobación de plantillas). El PDF no se puede adjuntar solo con un enlace de WhatsApp, así que el envío directo va como texto y el PDF sigue disponible con "Compartir PDF".
+
+**Cómo se verifica.** Pruebas de punta a punta: el servicio genera su enlace y su QR; con el enlace, una ficha llenada por un familiar muestra el destino y quién la llenó, y el botón abre `wa.me` con el número del servicio.
+
+## 15. Preguntarle primero a enfermería (3 de noviembre de 2026)
+
+**Contexto.** Con 14 respuestas de pacientes y ninguna de médicos no se puede decidir si la app es válida. En la reunión del 3 de noviembre, el jefe del Innovation Lab señaló que la ficha la llena enfermería, no el médico. En los servicios públicos, la preconsulta (recolectar la información del paciente antes de la consulta) la hace sobre todo el personal auxiliar de enfermería.
+
+**Decisión.** La etapa 3 pide feedback primero a enfermería (al menos 8 personas) y a 2 o 3 médicos solo para la utilidad clínica. La ronda 2 se hace en la sala de espera de un servicio, con enfermería recibiendo la ficha. Se agrega el [formulario de enfermería](feedback/formulario-enfermeria.md), una [auditoría de usabilidad y seguridad](auditoria.md) y el SUS en español como medida comparable.
+
+**Por qué.** Si la app ahorra trabajo, se nota primero en la preconsulta. Además, enfermería puede ayudar a llenar la ficha a quien no puede solo, que es justo el grupo que no respondió.
+
+**Qué se descartó.** Seguir juntando respuestas del mismo formulario de pacientes: más respuestas de las mismas personas no cambian lo que se puede concluir.
+
+**Cómo se verifica.** Resultados de la ronda 1 con al menos 8 personas de enfermería, y SUS de 68 o más en la ronda 2.
+
 ## 14. Continuar PreConsulta como un fork en innovationlabug (2 de noviembre de 2026)
 
 **Contexto.** Al cerrar la etapa, el jefe pidió iniciar un repositorio nuevo en la organización innovationlabug con el siguiente proyecto y un `SPEC.md` de 4 semanas; si se sigue con el mismo proyecto, como un fork. Los resultados de 14 pacientes confirmaron el problema, pero las hipótesis principales (H1, H3, H4 y el lado del médico de H5) siguen sin comprobarse.

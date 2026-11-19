@@ -29,7 +29,11 @@ async function simularCompartir(page) {
 
 // El tutorial de bienvenida se prueba aparte (tutorial.spec.mjs); aquí se da por visto.
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem("preconsulta.tutorialVisto", "1"));
+  await page.addInitScript(() => {
+    window.localStorage.setItem("preconsulta.tutorialVisto", "1");
+    // El aviso de consentimiento se prueba aparte (servicio.spec.mjs).
+    window.localStorage.setItem("preconsulta.consentimiento.v1", "1");
+  });
 });
 
 test("primera vez: preguntas en rondas hasta llenar la ficha, PDF y guardado en el teléfono", async ({ page }) => {
@@ -102,7 +106,9 @@ test("primera vez: preguntas en rondas hasta llenar la ficha, PDF y guardado en 
   await page.getByRole("button", { name: "Compartir PDF" }).click();
   await expect
     .poll(() => page.evaluate(() => window.compartido))
-    .toEqual({ nombre: "ficha-María-López.pdf", tipo: "application/pdf" });
+    .toMatchObject({ tipo: "application/pdf" });
+  // El archivo lleva la fecha, no el nombre del paciente.
+  expect((await page.evaluate(() => window.compartido)).nombre).toMatch(/^ficha-\d{4}-\d{2}-\d{2}-\d{4}\.pdf$/);
 
   // Guardar la ficha base en el teléfono
   await page.getByRole("button", { name: "Guardar en este teléfono" }).click();
