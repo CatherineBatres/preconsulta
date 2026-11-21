@@ -16,6 +16,7 @@ El navegador envía `multipart/form-data`, así el audio viaja como archivo bina
 | `mediciones` | `analizar` | Lo que se midió en casa, por ejemplo `Temperatura: 38.5 °C; Presión: 120/80 mmHg` |
 | `base` | `control` | La ficha base guardada, en JSON: `{ enfermedades, alergias, medicamentos, anterior: { fecha, motivo }, historial: [hasta 3 consultas] }` |
 | `yaPreguntados` | siempre | Lista JSON de los campos que ya se preguntaron, para no repetirlos |
+| `rondaSiguiente` | completar | Número de la ronda de preguntas que se va a armar (2 o 3). En la última, "Preguntas para el médico" no se queda fuera |
 | `texto` | `analizar` | El relato escrito, hasta 4,000 caracteres |
 | `motivoElegido` | `analizar` | El motivo que el paciente eligió con un toque, ya armado (por ejemplo `Fiebre de 5 días de evolución`). Opcional; si viene, la IA lo copia tal cual y centra las preguntas en ese síntoma |
 | `audio` | `analizar` | El relato grabado (webm, mp4, ogg…) |

@@ -2,6 +2,18 @@
 
 Registro de las decisiones del proyecto: qué se decidió, por qué y qué se descartó. Las más recientes van primero.
 
+## 18. Menstruación y embarazo solo cuando aplica, "Preguntas para el médico" siempre y "No se preguntó" (19 de noviembre de 2026)
+
+**Contexto.** En una prueba, una usuaria sintió invasivo que la app preguntara la última menstruación y si podría estar embarazada por un malestar que no tenía relación. Además, su ficha mostró "No referido" en Hábitos y en Preguntas para el médico, y lo leyó como si no hubiera contestado: en realidad nunca se le preguntaron. La causa es la misma: la app hace como máximo 3 rondas de 5 preguntas (15) y una ficha de mujer tiene 19 campos que se pueden preguntar; menstruación y embarazos iban antes que Hábitos y Dudas, y les quitaban el lugar.
+
+**Decisión.**
+- Menstruación y embarazos se preguntan solo a mujeres de 12 a 55 años cuyo motivo lo amerita: dolor de abdomen o pelvis, náuseas o vómitos, mareo o desmayo, sangrado o flujo vaginal, molestias al orinar, senos, atraso o sospecha de embarazo. Lo decide el código (`ginecoRelevante` en `lib/ficha.js`) con el motivo, el lugar del cuerpo, el relato y los síntomas, no solo la IA. Debajo de la pregunta se explica por qué: "algunos medicamentos y estudios no se pueden usar durante el embarazo".
+- La sección gineco-obstétrica sigue en la ficha de toda mujer. Si no se preguntó, dice "No se preguntó" y el médico decide si lo pregunta en persona.
+- "Preguntas para el médico" siempre se hace: en la última ronda ocupa el último lugar, y si la IA deja de preguntar antes, se hace igual (`filtrarPreguntas` en `lib/preguntas.js`).
+- Un dato clínico que nadie preguntó dice "No se preguntó". "Sin respuesta" sigue siendo lo que se preguntó y quedó en blanco, y "No referido" queda solo para los datos generales que la persona dejó vacíos (nombre, edad, contacto).
+
+**Pendiente.** Validar la lista de motivos con el personal de enfermería en las sesiones del issue #3: algunos servicios preguntan la última menstruación a toda mujer en edad fértil antes de recetar.
+
 ## 17. Accesibilidad con letra grande, preguntas en voz alta, relato opcional, consentimiento y límite de uso (17 de noviembre de 2026)
 
 **Contexto.** La [auditoría](auditoria.md) del 3 de noviembre mostró que, con la letra del teléfono al 130% en una pantalla de 360 px, la página se salía de la pantalla y el botón "Siguiente" del tutorial quedaba tapado: una persona mayor no podía empezar. Además, 8 de 14 pacientes dijeron que el relato era lo más lento, 10 de 14 desconfían de que pida muchos datos y la ruta de la IA aceptaba llamadas sin límite (issue #2).
@@ -191,7 +203,7 @@ Registro de las decisiones del proyecto: qué se decidió, por qué y qué se de
 
 ## 4. Preguntas ligadas a campos de la ficha (13 de octubre de 2026)
 
-La IA debe indicar qué campo completa cada pregunta. Así la app puede seguir preguntando por rondas hasta llenar la ficha, nunca repite una pregunta y distingue "No referido" (nadie lo preguntó) de "Sin respuesta" (se preguntó y quedó en blanco).
+La IA debe indicar qué campo completa cada pregunta. Así la app puede seguir preguntando por rondas hasta llenar la ficha, nunca repite una pregunta y distingue "No se preguntó" (nadie lo preguntó; antes decía "No referido", ver decisión 18) de "Sin respuesta" (se preguntó y quedó en blanco).
 
 ## 3. Un esquema JSON fijo para la respuesta de la IA (11 de octubre de 2026)
 

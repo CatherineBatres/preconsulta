@@ -1,8 +1,8 @@
 // Ruta de servidor: recibe el relato del paciente (audio y/o texto), llama a Gemini
 // y devuelve la ficha ordenada. La llave de la API solo existe aquí, nunca en el navegador.
 import { GoogleGenAI } from "@google/genai";
-import { CAMPOS, CAMPOS_BASE, camposPreguntables, esModoValido, normalizarFicha } from "@/lib/ficha";
-import { filtrarPreguntas, MAX_PREGUNTAS } from "@/lib/preguntas";
+import { CAMPOS, CAMPOS_BASE, camposPreguntables, esModoValido, motivoClinico, normalizarFicha } from "@/lib/ficha";
+import { filtrarPreguntas, MAX_PREGUNTAS, MAX_RONDAS } from "@/lib/preguntas";
 import { quienLlenaValido, textoQuienLlena } from "@/lib/destino";
 import { crearLimitador, ipDe, origenPermitido } from "@/lib/limite";
 
@@ -57,7 +57,7 @@ Más datos de una historia clínica profesional:
 - Si se te dice cómo se siente comparado con la consulta anterior, empieza "evolucion" con "Se siente <así> que en la consulta anterior".
 - "contactos": además de personas con los mismos síntomas, pregunta por viajes recientes, contacto con animales o picaduras solo si hay fiebre, diarrea, vómitos, tos o algo en la piel.
 - "cirugias": incluye si ha recibido transfusiones de sangre.
-- "menstruacion" y "embarazos" (solo existen si la paciente es mujer): pregunta con respeto y en lenguaje sencillo: "¿Cuándo fue tu última menstruación? ¿Podrías estar embarazada?" y "¿Cuántos embarazos has tenido y usas algún método anticonceptivo?". Si responde "Prefiero no decir", déjalo vacío: la app lo anota.
+- "menstruacion" y "embarazos": pregúntalos SOLO si aparecen en el "Orden de prioridad para preguntar" (la app los incluye cuando sirven para este motivo, por ejemplo dolor de abdomen, vómitos, mareo o sangrado). Pregunta con respeto y en lenguaje sencillo: "¿Cuándo fue tu última menstruación? ¿Podrías estar embarazada?" y "¿Cuántos embarazos has tenido y usas algún método anticonceptivo?". La app explica por qué se pregunta. Si no están en la lista, no los menciones. Si responde "Prefiero no decir", déjalo vacío: la app lo anota.
 - "habitos": pregunta por tabaco (cuánto al día y desde cuándo, o si lo dejó), alcohol (cada cuánto) y otras sustancias, y por ejercicio y sueño si queda espacio.
 
 MODO primera: es la primera vez que el paciente usa la app. Deja "evolucion" y "tratamiento" vacíos y no preguntes por ellos.
@@ -156,7 +156,15 @@ export async function POST(request) {
   const evolucionElegida = String(formulario.get("evolucionElegida") || "").slice(0, 20).trim();
   const mediciones = String(formulario.get("mediciones") || "").slice(0, 200).trim();
   const localizacionElegida = String(formulario.get("localizacionElegida") || "").slice(0, 300).trim();
-  const perfil = { sexo, edad };
+  // Ronda de preguntas que se va a armar ahora (1 al analizar). En la última, la app se
+  // asegura de que "Preguntas para el médico" no quede fuera.
+  const rondaSiguiente = paso === "analizar" ? 1 : Math.max(2, Number(formulario.get("rondaSiguiente")) || 2);
+  const fichaActual = paso === "completar" ? normalizarFicha(leerJson(formulario.get("ficha"), {})) : null;
+  // Por qué consulta: decide si vale la pena preguntar menstruación y embarazos.
+  const motivoTexto = [motivoElegido, localizacionElegida, texto, fichaActual && motivoClinico(fichaActual)]
+    .filter(Boolean)
+    .join(". ");
+  const perfil = { sexo, edad, motivo: motivoTexto };
   const permitidos = new Set(camposPreguntables(modo, perfil));
   const yaPreguntados = (() => {
     const lista = leerJson(formulario.get("yaPreguntados"), []);
@@ -237,7 +245,7 @@ export async function POST(request) {
     lineas.push(`Relato escrito por el paciente: ${texto ? JSON.stringify(texto) : "ninguno"}`);
     if (hayAudio) lineas.push("El audio adjunto contiene el relato hablado del paciente.");
   } else {
-    const ficha = normalizarFicha(leerJson(formulario.get("ficha"), {}));
+    const ficha = fichaActual;
     const respuestas = leerJson(formulario.get("respuestas"), []);
     lineas.push(`Ficha actual (JSON): ${JSON.stringify(ficha)}`);
     lineas.push("Preguntas de seguimiento y respuestas escritas del paciente:");
@@ -309,6 +317,12 @@ export async function POST(request) {
       paso === "analizar" && typeof salida.transcripcion === "string" ? salida.transcripcion.trim() : "",
     alarma: typeof salida.alarma === "string" ? salida.alarma.trim() : "",
     ficha,
-    preguntas: filtrarPreguntas(salida.preguntas, { modo, ficha, yaPreguntados, perfil }),
+    preguntas: filtrarPreguntas(salida.preguntas, {
+      modo,
+      ficha,
+      yaPreguntados,
+      perfil: { ...perfil, motivo: [perfil.motivo, motivoClinico(ficha)].filter(Boolean).join(". ") },
+      ultima: rondaSiguiente >= MAX_RONDAS,
+    }),
   });
 }

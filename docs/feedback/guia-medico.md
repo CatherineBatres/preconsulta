@@ -19,7 +19,7 @@ Duración: 20–30 minutos. Lo importante es saber si la ficha le sirve y si la 
 4. ¿El orden de las secciones es el que usted esperaría? ¿Cambiaría algo?
 5. ¿Qué dato le falta que siempre pregunta en una primera consulta?
 6. ¿Qué sobra o no le sirve?
-7. ¿Le sirve distinguir "No referido" (nadie lo preguntó), "Sin respuesta" y "No sabe"?
+7. ¿Le sirve distinguir "No se preguntó" (nadie lo preguntó), "Sin respuesta" y "No sabe"?
 8. ¿Prefiere recibirla en PDF, como texto de WhatsApp, impresa o de otra forma?
 
 **Seguimiento**

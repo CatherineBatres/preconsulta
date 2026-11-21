@@ -31,7 +31,11 @@ import {
   MODOS,
   MOTIVOS_FRECUENTES,
   motivoConEvolucion,
+  CAMPOS_GINECO,
+  POR_QUE_GINECO,
   PREGUNTA_DE_CONTROL,
+  SIN_DATO,
+  SIN_DATO_PERSONAL,
   RESPUESTAS_RAPIDAS,
   seccionesPara,
   tituloNumerado,
@@ -39,6 +43,7 @@ import {
 import { actualizarBase, borrarFichaGuardada, guardarFicha, leerFichaGuardada } from "@/lib/almacen";
 import { crearArchivoPdf, precargarPdf } from "@/lib/pdf";
 import { leerDestino, nombreDelDestino, QUIEN_LLENA } from "@/lib/destino";
+import { MAX_RONDAS } from "@/lib/preguntas";
 
 const PASOS = ["Cuéntanos", "Preguntas", "Tu ficha"];
 const DATOS_VACIOS = { nombre: "", edad: "", sexo: "", contacto: "", ocupacion: "", municipio: "" };
@@ -96,7 +101,6 @@ function AvanceDeFicha({ porcentaje }) {
 const SEXOS = ["Femenino", "Masculino", "Prefiero no decir"];
 const SEGUNDOS_POR_RESPUESTA = 45;
 const MAX_BYTES_AUDIOS = 4 * 1024 * 1024;
-const MAX_RONDAS = 3; // rondas de preguntas como máximo, para no cansar al paciente
 
 const campo =
   "mt-1 block min-h-12 w-full rounded-lg border border-borde bg-white px-3 py-2.5 text-base text-tinta placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/30";
@@ -562,7 +566,7 @@ function HojaDeFicha({ modo, anterior, datos, onDato, ficha, onFicha, fecha, fot
           type="text"
           value={datos.nombre}
           onChange={onDato}
-          placeholder="No referido"
+          placeholder={SIN_DATO_PERSONAL}
           className={datoHoja}
         />
       </div>
@@ -588,7 +592,7 @@ function HojaDeFicha({ modo, anterior, datos, onDato, ficha, onFicha, fecha, fot
           Sexo
         </label>
         <select id="sexo" name="sexo" value={datos.sexo} onChange={onDato} className={datoHoja}>
-          <option value="">No referido</option>
+          <option value="">{SIN_DATO_PERSONAL}</option>
           {SEXOS.map((sexo) => (
             <option key={sexo}>{sexo}</option>
           ))}
@@ -618,7 +622,7 @@ function HojaDeFicha({ modo, anterior, datos, onDato, ficha, onFicha, fecha, fot
           type="text"
           value={datos.municipio}
           onChange={onDato}
-          placeholder="No referido"
+          placeholder={SIN_DATO_PERSONAL}
           className={datoHoja}
         />
       </div>
@@ -632,7 +636,7 @@ function HojaDeFicha({ modo, anterior, datos, onDato, ficha, onFicha, fecha, fot
           type="text"
           value={datos.contacto}
           onChange={onDato}
-          placeholder="No referido"
+          placeholder={SIN_DATO_PERSONAL}
           className={datoHoja}
         />
       </div>
@@ -667,7 +671,7 @@ function HojaDeFicha({ modo, anterior, datos, onDato, ficha, onFicha, fecha, fot
                   id={`ficha-${c.id}`}
                   value={ficha[c.id]}
                   onChange={(e) => onFicha(c.id, e.target.value)}
-                  placeholder="No referido"
+                  placeholder={SIN_DATO}
                   className={datoHoja}
                 />
               </div>
@@ -680,7 +684,7 @@ function HojaDeFicha({ modo, anterior, datos, onDato, ficha, onFicha, fecha, fot
                   id={`ficha-${c.id}`}
                   value={ficha[c.id]}
                   onChange={(e) => onFicha(c.id, e.target.value)}
-                  placeholder="No referido"
+                  placeholder={SIN_DATO}
                   className={datoHoja}
                 />
               </div>
@@ -987,6 +991,7 @@ export default function Home() {
         ficha: JSON.stringify(ficha),
         respuestas: JSON.stringify(deEstaRonda.map(({ campo, pregunta, respuesta }) => ({ campo, pregunta, respuesta }))),
         yaPreguntados: JSON.stringify(yaPreguntados),
+        rondaSiguiente: String(ronda + 1),
       };
       lista.forEach((r, i) => {
         if (r.audio) campos[`audio_${i}`] = r.audio.blob;
@@ -1555,6 +1560,11 @@ export default function Home() {
                     })}
                   </div>
                 </div>
+              )}
+              {CAMPOS_GINECO.includes(campoActual) && (
+                <p className="mt-4 rounded-xl border border-borde bg-slate-50 px-4 py-3 text-sm text-slate-700" data-por-que>
+                  {POR_QUE_GINECO}
+                </p>
               )}
               {pideDetalle && (
                 <p

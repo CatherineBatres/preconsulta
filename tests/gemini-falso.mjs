@@ -99,6 +99,17 @@ http
                 { campo: "medicamentos", pregunta: "¿Sigues tomando tus medicamentos o empezaste alguno nuevo?" },
               ],
         };
+      } else if (texto.includes("SIMULAR_TOS_MUJER") && !completar) {
+        // La IA pide la menstruación por una tos: la app no la deja pasar.
+        salida = {
+          transcripcion: "",
+          alarma: "",
+          ficha: { ...vacia, motivo: "Tos de 3 días de evolución" },
+          preguntas: [
+            { campo: "menstruacion", pregunta: "¿Cuándo fue tu última menstruación? ¿Podrías estar embarazada?" },
+            { campo: "habitos", pregunta: "¿Fumas o tomas alcohol? ¿Cuánto?" },
+          ],
+        };
       } else if (texto.includes("SIMULAR_GINECO") && !completar) {
         // Pregunta por la menstruación, la intensidad y los hábitos; la app descarta lo que no aplica.
         salida = {
