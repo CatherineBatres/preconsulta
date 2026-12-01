@@ -47,3 +47,5 @@ next-env.d.ts
 
 # resultados de la auditoría de usabilidad
 /auditoria-resultados/
+preconsulta-etapa3/
+*.bat
