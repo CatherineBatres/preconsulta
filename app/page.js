@@ -1311,10 +1311,38 @@ export default function Home() {
                       <span className="block text-sm text-red-900">Llamar a una ambulancia o ir al hospital más cercano</span>
                     </span>
                   </a>
-                  <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900">
-                    <strong className="font-semibold">Si es una consulta normal, sigue aquí.</strong> No te responde
-                    un médico: armas tu ficha y tú se la envías. No da diagnósticos ni tratamientos.
-                  </p>
+                  <section className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4 text-amber-950" data-aviso-privacidad>
+                    <h2 className="text-base font-semibold">Si es una consulta normal, sigue aquí. Antes, ten en cuenta:</h2>
+                    <ul className="mt-3 flex flex-col gap-3 text-base leading-snug">
+                      <li className="flex gap-3">
+                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-200 text-sm font-bold" aria-hidden="true">
+                          1
+                        </span>
+                        <span>
+                          <strong className="font-semibold">No es un médico ni da diagnósticos.</strong> Solo ordena lo
+                          que te pasa en una ficha.
+                        </span>
+                      </li>
+                      <li className="flex gap-3">
+                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-200 text-sm font-bold" aria-hidden="true">
+                          2
+                        </span>
+                        <span>
+                          <strong className="font-semibold">Tu ficha la ves tú</strong> y quien tú elijas: nadie la recibe
+                          si no la envías. No se guarda en ningún servidor.
+                        </span>
+                      </li>
+                      <li className="flex gap-3">
+                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-200 text-sm font-bold" aria-hidden="true">
+                          3
+                        </span>
+                        <span>
+                          <strong className="font-semibold">Tu nombre y tu teléfono no salen de tu celular.</strong> Lo
+                          que cuentas pasa por la IA de Google solo para ordenarlo.
+                        </span>
+                      </li>
+                    </ul>
+                  </section>
                   <SelectorDeModo modo={modo} onElegir={elegirModo} deshabilitado={cargando} />
                   <SelectorQuienLlena valor={quienLlena} onElegir={setQuienLlena} deshabilitado={cargando} />
                   {esControl && guardada && (

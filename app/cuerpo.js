@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PARTES_CABEZA } from "@/lib/zonas";
 
 // Mapa del cuerpo: la persona toca dónde le molesta (de frente o de espalda) y eso se
 // escribe en "Dónde" de la ficha. Derecha e izquierda son las del paciente: de frente,
@@ -57,7 +58,6 @@ function nombres(vista) {
   if (vista === "frente") {
     return {
       ...comunes,
-      cabeza: "Cabeza o cara",
       cuello: "Cuello o garganta",
       torso: "Pecho",
       abdArribaA: "Abdomen arriba, lado derecho",
@@ -75,7 +75,6 @@ function nombres(vista) {
   }
   return {
     ...comunes,
-    cabeza: "Nuca o parte de atrás de la cabeza",
     cuello: "Cuello por detrás",
     torso: "Espalda alta",
     abdArribaA: `Espalda media, lado ${ladoA}`,
@@ -101,7 +100,10 @@ function Forma({ forma, ...props }) {
 export default function MapaDelCuerpo({ elegidos = [], onCambiar, titulo, deshabilitado = false }) {
   const [vista, setVista] = useState("frente");
   const [lista, setLista] = useState(false);
+  const [cabezaAbierta, setCabezaAbierta] = useState(false);
   const etiquetas = nombres(vista);
+  const partesCabeza = PARTES_CABEZA[vista];
+  const cabezaElegida = elegidos.some((nombre) => partesCabeza.includes(nombre));
   const formas = vista === "espalda" ? { ...FORMAS, ...FORMAS_ESPALDA } : FORMAS;
 
   function alternar(nombre) {
@@ -147,7 +149,10 @@ export default function MapaDelCuerpo({ elegidos = [], onCambiar, titulo, deshab
             key={id}
             type="button"
             aria-pressed={vista === id}
-            onClick={() => setVista(id)}
+            onClick={() => {
+              setVista(id);
+              setCabezaAbierta(false);
+            }}
             className={`min-h-11 rounded-full px-4 text-sm font-medium transition focus:outline-none focus:ring-4 focus:ring-marca/25 ${
               vista === id ? "bg-white text-tinta shadow-sm" : "text-slate-700"
             }`}
@@ -160,8 +165,10 @@ export default function MapaDelCuerpo({ elegidos = [], onCambiar, titulo, deshab
       <div className="mt-3 flex justify-center">
         <svg viewBox="0 0 200 425" className="h-auto w-full max-w-[18rem]" role="group" aria-label={`Cuerpo visto ${vista === "frente" ? "de frente" : "de espalda"}`}>
           {orden.map((id) => {
-            const nombre = etiquetas[id];
-            const activo = elegidos.includes(nombre);
+            const esCabeza = id === "cabeza";
+            const nombre = esCabeza ? "Cabeza: elegir la parte" : etiquetas[id];
+            const activo = esCabeza ? cabezaElegida : elegidos.includes(nombre);
+            const tocar = () => (esCabeza ? setCabezaAbierta(!cabezaAbierta) : alternar(nombre));
             return (
               <Forma
                 key={`${vista}-${id}`}
@@ -169,12 +176,13 @@ export default function MapaDelCuerpo({ elegidos = [], onCambiar, titulo, deshab
                 role="button"
                 tabIndex={0}
                 aria-label={nombre}
-                aria-pressed={activo}
-                onClick={() => alternar(nombre)}
+                aria-pressed={esCabeza ? undefined : activo}
+                aria-expanded={esCabeza ? cabezaAbierta : undefined}
+                onClick={tocar}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    alternar(nombre);
+                    tocar();
                   }
                 }}
                 className={`cursor-pointer outline-none transition-colors focus-visible:stroke-[3] ${
@@ -200,6 +208,20 @@ export default function MapaDelCuerpo({ elegidos = [], onCambiar, titulo, deshab
         {vista === "frente" ? "Tu lado derecho está a la izquierda de la pantalla." : "Vista de espalda: tu lado derecho está a la derecha."}
       </p>
 
+      {cabezaAbierta && (
+        <div className="mt-3 rounded-2xl border border-borde bg-slate-50 p-3" data-partes-cabeza>
+          <p className="text-sm font-medium text-slate-700">¿En qué parte de la cabeza?</p>
+          <BotonesDeZonas nombres={partesCabeza} elegidos={elegidos} onAlternar={alternar} etiqueta="Partes de la cabeza" />
+          <button
+            type="button"
+            onClick={() => setCabezaAbierta(false)}
+            className="mt-2 min-h-11 w-full rounded-xl text-sm font-medium text-teal-800 underline underline-offset-2 hover:bg-white focus:outline-none focus:ring-4 focus:ring-marca/25"
+          >
+            Listo
+          </button>
+        </div>
+      )}
+
       {/* La misma lista de zonas con botones grandes, para quien no atina en el dibujo. */}
       <button
         type="button"
@@ -210,25 +232,13 @@ export default function MapaDelCuerpo({ elegidos = [], onCambiar, titulo, deshab
         {lista ? "Ocultar la lista de zonas" : "¿Te cuesta tocar el dibujo? Elige de una lista"}
       </button>
       {lista && (
-        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={`Zonas ${vista === "frente" ? "de frente" : "de espalda"}`} data-lista-zonas>
-          {orden.map((id) => {
-            const nombre = etiquetas[id];
-            const activo = elegidos.includes(nombre);
-            return (
-              <button
-                key={`lista-${vista}-${id}`}
-                type="button"
-                aria-pressed={activo}
-                onClick={() => alternar(nombre)}
-                className={`min-h-11 rounded-full border px-3.5 text-sm font-medium transition focus:outline-none focus:ring-4 focus:ring-marca/25 ${
-                  activo ? "border-red-600 bg-red-600 text-white" : "border-slate-300 bg-white text-tinta hover:bg-slate-50"
-                }`}
-              >
-                {nombre}
-              </button>
-            );
-          })}
-        </div>
+        <BotonesDeZonas
+          nombres={orden.flatMap((id) => (id === "cabeza" ? partesCabeza : [etiquetas[id]]))}
+          elegidos={elegidos}
+          onAlternar={alternar}
+          etiqueta={`Zonas ${vista === "frente" ? "de frente" : "de espalda"}`}
+          data-lista-zonas
+        />
       )}
 
       {elegidos.length > 0 && (
@@ -247,6 +257,30 @@ export default function MapaDelCuerpo({ elegidos = [], onCambiar, titulo, deshab
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+// Botones grandes para elegir zonas (lista de zonas y partes de la cabeza).
+function BotonesDeZonas({ nombres, elegidos, onAlternar, etiqueta, ...props }) {
+  return (
+    <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={etiqueta} {...props}>
+      {nombres.map((nombre) => {
+        const activo = elegidos.includes(nombre);
+        return (
+          <button
+            key={nombre}
+            type="button"
+            aria-pressed={activo}
+            onClick={() => onAlternar(nombre)}
+            className={`min-h-11 rounded-full border px-3.5 text-sm font-medium transition focus:outline-none focus:ring-4 focus:ring-marca/25 ${
+              activo ? "border-red-600 bg-red-600 text-white" : "border-slate-300 bg-white text-tinta hover:bg-slate-50"
+            }`}
+          >
+            {nombre}
+          </button>
+        );
+      })}
     </div>
   );
 }

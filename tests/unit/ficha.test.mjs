@@ -67,6 +67,7 @@ test("fichaComoTexto sin negritas sirve para correo", () => {
 });
 
 // ---- Modos: primera vez y consulta de control ----
+import { PARTES_CABEZA } from "../../lib/zonas.js";
 import { aplicarRespuestas, camposPreguntables, ginecoRelevante, motivoClinico, seccionesPara, SIN_DATO, SIN_DATO_PERSONAL, SIN_RESPUESTA } from "../../lib/ficha.js";
 
 test("la sección de evolución solo aparece en la consulta de control", () => {
@@ -212,4 +213,15 @@ test("un dato clínico sin preguntar dice 'No se preguntó'; un dato personal en
   assert.equal(SIN_DATO, "No se preguntó");
   assert.equal(SIN_DATO_PERSONAL, "No referido");
   assert.notEqual(SIN_DATO, SIN_RESPUESTA);
+});
+
+test("las partes de la cabeza no activan las preguntas de menstruación ni se repiten", () => {
+  for (const vista of ["frente", "espalda"]) {
+    const partes = PARTES_CABEZA[vista];
+    assert.equal(new Set(partes).size, partes.length);
+    for (const parte of partes) {
+      assert.equal(ginecoRelevante({ sexo: "Femenino", edad: "30", motivo: parte }), false, parte);
+    }
+  }
+  assert.ok(PARTES_CABEZA.frente.includes("Sien derecha"));
 });

@@ -324,6 +324,16 @@ test("mapa del cuerpo: se toca dónde molesta, de frente y de espalda, y queda e
   await mapa.getByRole("button", { name: "Quitar Espalda baja, lado derecho" }).click();
   await expect(mapa.getByRole("list", { name: "Lugares elegidos" })).not.toContainText("Espalda baja");
 
+  // La cabeza abre una lista para elegir la parte exacta
+  await mapa.getByRole("button", { name: "De frente" }).click();
+  await mapa.getByRole("button", { name: "Cabeza: elegir la parte" }).click();
+  const partes = mapa.locator("[data-partes-cabeza]");
+  await partes.getByRole("button", { name: "Sien izquierda" }).click();
+  await expect(partes.getByRole("button", { name: "Sien izquierda" })).toHaveAttribute("aria-pressed", "true");
+  await partes.getByRole("button", { name: "Listo" }).click();
+  await expect(mapa.getByRole("list", { name: "Lugares elegidos" })).toContainText("Sien izquierda");
+  await mapa.getByRole("button", { name: "Quitar Sien izquierda" }).click();
+
   await ir(page, "Tu relato");
   await page.locator("#texto").fill("Me duele después de comer.");
   const peticion = page.waitForRequest("**/api/ficha");

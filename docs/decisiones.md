@@ -2,6 +2,14 @@
 
 Registro de las decisiones del proyecto: qué se decidió, por qué y qué se descartó. Las más recientes van primero.
 
+## 20. Aviso de privacidad más visible y partes de la cabeza en el mapa (30 de noviembre de 2026)
+
+**Contexto.** En el formulario de pacientes, la desconfianza que más se repite es no saber quién ve los datos, y el médico que respondió puso la privacidad como condición para usar la app. Una paciente pidió que el aviso de que la app no da diagnósticos y de quién maneja la información se vea más, porque las personas mayores pueden no notarlo. Otra pensó que podía elegir la parte exacta de la cabeza que le dolía ([resultados de la ronda 1](feedback/resultados-ronda-1.md)).
+
+**Decisión.**
+- La primera pantalla cambia el aviso pequeño por uno de tres puntos, con letra de tamaño normal: no es un médico ni da diagnósticos; la ficha la ve la persona y a quien la envíe, y no se guarda en ningún servidor; el nombre y el teléfono no salen del celular, y lo que cuenta pasa por la IA de Google solo para ordenarlo.
+- Al tocar la cabeza en el mapa se abre una lista: toda la cabeza, frente de la cabeza, sienes, arriba de la cabeza, ojos, oídos, nariz o pómulos, boca o dientes y mandíbula (de espalda: parte de atrás de la cabeza y nuca). La lista de zonas con botones grandes también las muestra. Las partes están en `lib/zonas.js`; ninguna activa las preguntas de menstruación (por eso "nariz o pómulos" y no "senos de la cara").
+
 ## 19. Botón de emergencia con números de ambulancia y el hospital más cercano (30 de noviembre de 2026)
 
 **Contexto.** Varias personas pidieron que, desde la primera pantalla, se pueda elegir entre una emergencia y una consulta normal, y que en una emergencia la app muestre a quién llamar y cómo llegar rápido a un hospital. Antes solo había una frase ("si tienes una emergencia, busca atención médica") y el aviso de alarma de la IA, que aparece después de contar el relato.

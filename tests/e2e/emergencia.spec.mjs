@@ -38,3 +38,12 @@ test("la pantalla de emergencia cabe en un teléfono pequeño con letra grande",
   const ancho = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(ancho).toBeLessThanOrEqual(360);
 });
+
+test("la primera pantalla explica claro que no es un médico y quién ve la ficha", async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem("preconsulta.tutorialVisto", "1"));
+  await page.goto("/");
+  const aviso = page.locator("[data-aviso-privacidad]");
+  await expect(aviso).toContainText("No es un médico ni da diagnósticos");
+  await expect(aviso).toContainText("Tu ficha la ves tú");
+  await expect(aviso).toContainText("Tu nombre y tu teléfono no salen de tu celular");
+});
