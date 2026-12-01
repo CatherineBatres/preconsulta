@@ -2,6 +2,19 @@
 
 Registro de las decisiones del proyecto: qué se decidió, por qué y qué se descartó. Las más recientes van primero.
 
+## 19. Botón de emergencia con números de ambulancia y el hospital más cercano (30 de noviembre de 2026)
+
+**Contexto.** Varias personas pidieron que, desde la primera pantalla, se pueda elegir entre una emergencia y una consulta normal, y que en una emergencia la app muestre a quién llamar y cómo llegar rápido a un hospital. Antes solo había una frase ("si tienes una emergencia, busca atención médica") y el aviso de alarma de la IA, que aparece después de contar el relato.
+
+**Decisión.**
+- Página `/emergencia`, sin tutorial ni consentimiento, con botones para llamar al 122 (Bomberos Voluntarios), 123 (Bomberos Municipales), 125 (Cruz Roja) y 110 (PNC), las señales para buscar ayuda ya y dos botones que abren Google Maps o Waze buscando "hospital" cerca de donde está la persona.
+- Se llega desde un botón rojo "Es una emergencia" en la primera pantalla, un botón "Emergencia" en el encabezado (visible en todos los pasos) y un enlace dentro del tutorial. El aviso de alarma de la IA ahora trae también los botones para llamar y los del mapa.
+- Los enlaces de mapa no usan ninguna llave ni API de pago y la ubicación no pasa por PreConsulta: solo la usa la app de mapas del teléfono ([Google Maps URLs](https://developers.google.com/maps/documentation/urls/get-started), [Waze deep links](https://developers.google.com/waze/api)).
+
+**Descartado.** Mostrar la lista de hospitales cercanos dentro de la app: necesitaría la ubicación de la persona en nuestro servidor y una API de pago (Google Places).
+
+**Pendiente.** Los números salen de [Bomberos Voluntarios](https://bomberosvoluntarios.org.gt/en-history) y de [La Hora (2023)](https://lahora.gt/lh-bienestar/maldana/2023/12/19/numero-de-emergencia-en-guatemala-estos-son-los-telefonos-que-debe-conocer/); conviene confirmarlos con el personal de salud (issue #3) y revisarlos cada cierto tiempo en `lib/emergencia.js`. La lista de señales también se valida con enfermería.
+
 ## 18. Menstruación y embarazo solo cuando aplica, "Preguntas para el médico" siempre y "No se preguntó" (19 de noviembre de 2026)
 
 **Contexto.** En una prueba, una usuaria sintió invasivo que la app preguntara la última menstruación y si podría estar embarazada por un malestar que no tenía relación. Además, su ficha mostró "No referido" en Hábitos y en Preguntas para el médico, y lo leyó como si no hubiera contestado: en realidad nunca se le preguntaron. La causa es la misma: la app hace como máximo 3 rondas de 5 preguntas (15) y una ficha de mujer tiene 19 campos que se pueden preguntar; menstruación y embarazos iban antes que Hábitos y Dudas, y les quitaban el lugar.
