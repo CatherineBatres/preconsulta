@@ -254,7 +254,13 @@ async function recorrer(navegador, perfil) {
     await page.waitForTimeout(1500); // el modelo de tiempo usa perfil.segundosGrabando
     await toque(page.getByRole("button", { name: "Detener" }));
   }
-  await toque(page.getByRole("button", { name: "Continuar" }));
+  await toque(page.getByRole("button", { name: /^Continuar/ }));
+  // La primera vez se pide el consentimiento antes de enviar algo a la IA.
+  const consentimiento = page.locator("[data-consentimiento]");
+  if (await consentimiento.isVisible({ timeout: 3000 }).catch(() => false)) {
+    await revisarPantalla(page, "consentimiento", registro);
+    await toque(consentimiento.getByRole("button", { name: "Acepto y continuar" }));
+  }
 
   // Preguntas: responde como lo haría el perfil hasta llegar a la ficha
   const lista = page.getByRole("heading", { name: "Envíala a tu médico" });

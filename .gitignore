@@ -44,3 +44,8 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /blob-report/
+
+# resultados de la auditoría de usabilidad
+/auditoria-resultados/
+preconsulta-etapa3/
+*.bat

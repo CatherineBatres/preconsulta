@@ -29,7 +29,11 @@ async function simularCompartir(page) {
 
 // El tutorial de bienvenida se prueba aparte (tutorial.spec.mjs); aquí se da por visto.
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem("preconsulta.tutorialVisto", "1"));
+  await page.addInitScript(() => {
+    window.localStorage.setItem("preconsulta.tutorialVisto", "1");
+    // El aviso de consentimiento se prueba aparte (servicio.spec.mjs).
+    window.localStorage.setItem("preconsulta.consentimiento.v1", "1");
+  });
 });
 
 test("primera vez: preguntas en rondas hasta llenar la ficha, PDF y guardado en el teléfono", async ({ page }) => {
@@ -102,7 +106,9 @@ test("primera vez: preguntas en rondas hasta llenar la ficha, PDF y guardado en 
   await page.getByRole("button", { name: "Compartir PDF" }).click();
   await expect
     .poll(() => page.evaluate(() => window.compartido))
-    .toEqual({ nombre: "ficha-María-López.pdf", tipo: "application/pdf" });
+    .toMatchObject({ tipo: "application/pdf" });
+  // El archivo lleva la fecha, no el nombre del paciente.
+  expect((await page.evaluate(() => window.compartido)).nombre).toMatch(/^ficha-\d{4}-\d{2}-\d{2}-\d{4}\.pdf$/);
 
   // Guardar la ficha base en el teléfono
   await page.getByRole("button", { name: "Guardar en este teléfono" }).click();
@@ -269,6 +275,7 @@ test("en una mujer pregunta lo gineco-obstétrico con 'Prefiero no decir', y la 
   // La intensidad ya venía llena (5 de 10), así que no se pregunta; quedan menstruación y hábitos
   await expect(page.getByText("Pregunta 1 de 2")).toBeVisible();
   await expect(page.getByRole("heading", { name: /última menstruación/ })).toBeVisible();
+  await expect(page.locator("[data-por-que]")).toContainText("no se pueden usar durante el embarazo");
   await page.getByRole("button", { name: "Prefiero no decir" }).click();
 
   await expect(page.getByRole("heading", { name: /Fumas o tomas alcohol/ })).toBeVisible();
@@ -316,6 +323,16 @@ test("mapa del cuerpo: se toca dónde molesta, de frente y de espalda, y queda e
   await expect(mapa.getByRole("list", { name: "Lugares elegidos" })).toContainText("Espalda baja, lado derecho");
   await mapa.getByRole("button", { name: "Quitar Espalda baja, lado derecho" }).click();
   await expect(mapa.getByRole("list", { name: "Lugares elegidos" })).not.toContainText("Espalda baja");
+
+  // La cabeza abre una lista para elegir la parte exacta
+  await mapa.getByRole("button", { name: "De frente" }).click();
+  await mapa.getByRole("button", { name: "Cabeza: elegir la parte" }).click();
+  const partes = mapa.locator("[data-partes-cabeza]");
+  await partes.getByRole("button", { name: "Sien izquierda" }).click();
+  await expect(partes.getByRole("button", { name: "Sien izquierda" })).toHaveAttribute("aria-pressed", "true");
+  await partes.getByRole("button", { name: "Listo" }).click();
+  await expect(mapa.getByRole("list", { name: "Lugares elegidos" })).toContainText("Sien izquierda");
+  await mapa.getByRole("button", { name: "Quitar Sien izquierda" }).click();
 
   await ir(page, "Tu relato");
   await page.locator("#texto").fill("Me duele después de comer.");
@@ -367,6 +384,10 @@ test("consulta de control: retoma la ficha guardada y pregunta por la evolución
   await expect(page.getByRole("heading", { name: /Sigues tomando tus medicamentos/ })).toBeVisible();
   await page.locator("#respuesta").fill("Sí, sigo igual");
   await page.getByRole("button", { name: "Continuar" }).click();
+
+  // La IA ya no pregunta nada, pero "Preguntas para el médico" siempre se hace.
+  await expect(page.getByRole("heading", { name: "¿Qué te gustaría preguntarle al médico en la consulta?" })).toBeVisible();
+  await page.getByRole("button", { name: "No sé" }).click();
 
   await expect(page.getByRole("heading", { name: "Ficha de control y seguimiento" })).toBeVisible();
   await expect(page.getByText("II. Evolución desde la consulta anterior")).toBeVisible();
@@ -466,6 +487,11 @@ test("muestra el aviso de alarma ante un dolor de pecho", async ({ page }) => {
   await page.locator("#texto").fill("Tengo dolor de pecho desde hace una hora");
   await page.getByRole("button", { name: "Continuar" }).click();
   await expect(page.getByText("Busca atención médica ahora")).toBeVisible();
+  // El aviso trae los botones para llamar y para buscar un hospital
+  const aviso = page.locator("[data-alarma]");
+  await expect(aviso.locator('[data-llamar="122"]')).toHaveAttribute("href", "tel:122");
+  await expect(aviso.locator('[data-mapa="google"]')).toHaveAttribute("href", /google\.com\/maps\/search\/\?api=1&query=hospital/);
+  await expect(aviso.locator('[data-mapa="waze"]')).toHaveAttribute("href", "https://waze.com/ul?q=hospital");
 });
 
 test("explica el error cuando la IA llega a su límite de uso", async ({ page }) => {
@@ -570,4 +596,28 @@ test("en el teléfono no usa el reconocimiento de voz, para no cortar la grabaci
   await expect(page.locator("audio")).toBeVisible();
   expect(await page.evaluate(() => window.reconocimientoIniciado ?? false)).toBe(false);
   await expect(page.locator("[data-transcripcion]")).toHaveCount(0);
+});
+
+test("en una mujer con tos no pregunta la menstruación, y en la ficha dice 'No se preguntó'", async ({ page }) => {
+  await page.goto("/");
+  await ir(page, "Tus datos");
+  await page.locator("#sexo").selectOption("Femenino");
+  await page.locator("#edad").fill("29");
+  await ir(page, "Tu relato");
+  await page.locator("#texto").fill("Tengo tos desde hace 3 días. SIMULAR_TOS_MUJER");
+  await page.getByRole("button", { name: "Continuar" }).click();
+
+  await expect(page.getByRole("heading", { name: /Fumas o tomas alcohol/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /menstruación/ })).toHaveCount(0);
+  await expect(page.locator("[data-por-que]")).toHaveCount(0);
+  for (let i = 0; i < 6; i++) {
+    if (await page.getByRole("heading", { name: "Envíala a tu médico" }).isVisible()) break;
+    await expect(page.getByRole("heading", { name: /menstruación|embarazos/ })).toHaveCount(0);
+    await page.getByRole("button", { name: "No sé" }).click();
+    await page.waitForTimeout(300);
+  }
+  await expect(page.getByRole("heading", { name: "Envíala a tu médico" })).toBeVisible();
+  await expect(page.getByText("Antecedentes gineco-obstétricos")).toBeVisible();
+  await expect(page.locator("#ficha-menstruacion")).toHaveValue("");
+  await expect(page.locator("#ficha-menstruacion")).toHaveAttribute("placeholder", "No se preguntó");
 });

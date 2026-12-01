@@ -40,6 +40,20 @@ Sirve para comparar perfiles y versiones.
 | La ficha final se lee "difícil" (45 a 48); las pantallas del paciente, "normal" (60 a 73) | Ficha lista | Baja | Resumen sencillo para el paciente |
 | Carga inicial de 307 KB, 2.2 s con red lenta y teléfono 4 veces más lento | Primera carga | Baja | Sin acción |
 
+### Después de los issues #1 y #2 (17 de noviembre de 2026)
+
+Con los cambios de la [decisión 16](decisiones.md) y la [decisión 17](decisiones.md), la misma auditoría termina **sin barreras y sin fallas de axe** en los tres perfiles.
+
+| Perfil simulado | Toques | Letras escritas | Preguntas de la IA | Tiempo estimado | Barreras | Fallas de axe | Se sale de la pantalla |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Doña Rosa, letra al 130%, 360 × 640 px | 24 | 11 | 4 | 18.6 min | 0 (antes 4) | 0 | No |
+| Luis, con prisa | 25 | 308 | 5 | 9.0 min | 0 | 0 (antes contraste) | No |
+| Marta, control | 13 | 14 | 2 | 8.8 min | 0 | 0 (antes contraste) | No |
+
+Lo que queda por vigilar:
+- **Más texto que leer.** El consentimiento y "¿Quién llena esta ficha?" suman unas 250 palabras, y el recorrido completo de Doña Rosa pasó de unas 1,300 a unas 1,800. Por eso el tiempo estimado subió. "Escuchar la pregunta" ayuda en las preguntas, pero las sesiones observadas del issue #3 dirán si el texto cansa.
+- **Mapa del cuerpo.** Algunas zonas del dibujo siguen midiendo menos de 44 px con letra grande. Para eso está la lista de zonas con botones grandes.
+
 ### Cómo correrla
 
 Desde la carpeta del proyecto, en una terminal de Linux o macOS (en Windows, con Git Bash o WSL):

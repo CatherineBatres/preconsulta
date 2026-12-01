@@ -9,12 +9,14 @@ El navegador envía `multipart/form-data`, así el audio viaja como archivo bina
 | `paso` | siempre | `analizar` (primera llamada) o `completar` (cada ronda de respuestas) |
 | `modo` | siempre | `primera` (primera vez) o `control` (seguimiento) |
 | `edad`, `sexo`, `ocupacion` | siempre | Edad, sexo y ocupación, opcionales. Con sexo femenino y 10 años o más se agregan las preguntas gineco-obstétricas |
+| `quienLlena` | siempre | `paciente`, `familiar` o `enfermeria`. Si no es el paciente, la IA pregunta sobre él en tercera persona y de "usted" ([decisión 16](decisiones.md)) |
 | `intensidadElegida` | `analizar` | La intensidad que el paciente tocó en la escala, por ejemplo `7 de 10` |
 | `evolucionElegida` | `analizar` | En control: `Mucho peor`, `Peor`, `Igual`, `Mejor` o `Mucho mejor` |
 | `localizacionElegida` | `analizar` | Lo que el paciente tocó en el mapa del cuerpo, por ejemplo `Abdomen arriba, lado derecho` |
 | `mediciones` | `analizar` | Lo que se midió en casa, por ejemplo `Temperatura: 38.5 °C; Presión: 120/80 mmHg` |
 | `base` | `control` | La ficha base guardada, en JSON: `{ enfermedades, alergias, medicamentos, anterior: { fecha, motivo }, historial: [hasta 3 consultas] }` |
 | `yaPreguntados` | siempre | Lista JSON de los campos que ya se preguntaron, para no repetirlos |
+| `rondaSiguiente` | completar | Número de la ronda de preguntas que se va a armar (2 o 3). En la última, "Preguntas para el médico" no se queda fuera |
 | `texto` | `analizar` | El relato escrito, hasta 4,000 caracteres |
 | `motivoElegido` | `analizar` | El motivo que el paciente eligió con un toque, ya armado (por ejemplo `Fiebre de 5 días de evolución`). Opcional; si viene, la IA lo copia tal cual y centra las preguntas en ese síntoma |
 | `audio` | `analizar` | El relato grabado (webm, mp4, ogg…) |
@@ -47,7 +49,9 @@ Respuesta:
 
 Cuando `completar` devuelve la lista `preguntas` vacía, la ficha está completa.
 
-Los errores llegan como `{ "error": "<mensaje>" }` con estado `400` (nada que analizar), `413` (más de 4 MB de audio en total), `429` (límite de uso de la IA), `500` (falta `GEMINI_API_KEY`) o `502` (falló la llamada a la IA).
+Los errores llegan como `{ "error": "<mensaje>" }` con estado `400` (nada que analizar), `403` (la llamada viene de otra página web), `413` (más de 4 MB de audio en total), `429` (límite de fichas por hora de esa IP, con la cabecera `Retry-After`, o límite de uso de la IA), `500` (falta `GEMINI_API_KEY`) o `502` (falló la llamada a la IA).
+
+**Límite por IP.** Cada IP puede hacer hasta `LIMITE_LLAMADAS_POR_HORA` llamadas por hora (60 por defecto, unas 15 fichas; `0` lo apaga). La cuenta vive en la memoria de cada instancia del servidor, así que es una protección básica: para algo estricto, sumar las reglas de límite del firewall de Vercel y un tope de gasto en Google Cloud ([decisión 17](decisiones.md)).
 
 ## 2. La API de Gemini (solo en el servidor)
 

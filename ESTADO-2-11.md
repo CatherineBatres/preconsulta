@@ -86,7 +86,7 @@ Detalle completo, cruces y respuestas abiertas en [docs/feedback/resultados.md](
 
 ## Siguiente etapa
 
-PreConsulta continúa. Como es el mismo proyecto, se trabaja en un **fork** de este repositorio dentro de la organización [innovationlabug](https://github.com/innovationlabug). El `SPEC.md` del fork detalla las 4 semanas de trabajo (del 4 de noviembre al 1 de diciembre de 2026), cómo se distribuye la carga y las 2 rondas de feedback.
+PreConsulta continúa. Como es el mismo proyecto, se trabaja en un **fork** de este repositorio dentro de la organización [innovationlabug](https://github.com/innovationlabug). El `SPEC.md` del fork detalla las 4 semanas de trabajo (del 4 de noviembre al 1 de diciembre de 2026; el 17 de noviembre la entrega final se movió al 9 de diciembre, ver `SPEC.md`), cómo se distribuye la carga y las 2 rondas de feedback.
 
 Prioridades, a partir de este feedback:
 1. **Médicos primero:** conseguir al menos 5 respuestas de médicos en la primera ronda.
