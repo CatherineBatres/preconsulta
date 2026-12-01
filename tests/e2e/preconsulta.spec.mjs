@@ -477,6 +477,11 @@ test("muestra el aviso de alarma ante un dolor de pecho", async ({ page }) => {
   await page.locator("#texto").fill("Tengo dolor de pecho desde hace una hora");
   await page.getByRole("button", { name: "Continuar" }).click();
   await expect(page.getByText("Busca atención médica ahora")).toBeVisible();
+  // El aviso trae los botones para llamar y para buscar un hospital
+  const aviso = page.locator("[data-alarma]");
+  await expect(aviso.locator('[data-llamar="122"]')).toHaveAttribute("href", "tel:122");
+  await expect(aviso.locator('[data-mapa="google"]')).toHaveAttribute("href", /google\.com\/maps\/search\/\?api=1&query=hospital/);
+  await expect(aviso.locator('[data-mapa="waze"]')).toHaveAttribute("href", "https://waze.com/ul?q=hospital");
 });
 
 test("explica el error cuando la IA llega a su límite de uso", async ({ page }) => {

@@ -1,12 +1,12 @@
 # Pruebas
 
-**Pruebas unitarias** (44): revisan los ayudantes de la ficha (incluido el motivo con su tiempo de evolución, la detección de un "sí" sin detalle y el orden de los antecedentes el aviso de fotos en el mensaje de texto, la escala de intensidad, las mediciones cuándo aplica la sección gineco-obstétrica, cuándo vale la pena preguntar menstruación y embarazos, "No se preguntó" frente a "No referido" y el porcentaje de avance), las reglas de las preguntas (incluida "Preguntas para el médico" siempre), la ficha guardada, la edición de antecedentes y el historial, el enlace del servicio y su número de WhatsApp, quién llena la ficha, y el límite por IP y por origen, con el ejecutor de pruebas que trae Node. No necesitan navegador ni llave:
+**Pruebas unitarias** (46): revisan los ayudantes de la ficha (incluido el motivo con su tiempo de evolución, la detección de un "sí" sin detalle y el orden de los antecedentes el aviso de fotos en el mensaje de texto, la escala de intensidad, las mediciones cuándo aplica la sección gineco-obstétrica, cuándo vale la pena preguntar menstruación y embarazos, "No se preguntó" frente a "No referido" y el porcentaje de avance), las reglas de las preguntas (incluida "Preguntas para el médico" siempre), la ficha guardada, la edición de antecedentes y el historial, el enlace del servicio y su número de WhatsApp, quién llena la ficha, los números y enlaces de emergencia, y el límite por IP y por origen, con el ejecutor de pruebas que trae Node. No necesitan navegador ni llave:
 
 ```bash
 npm test
 ```
 
-**Pruebas de punta a punta** (26): abren la app real en un Chrome del tamaño de un teléfono, con un micrófono simulado, y recorren:
+**Pruebas de punta a punta** (29): abren la app real en un Chrome del tamaño de un teléfono, con un micrófono simulado, y recorren:
 - una primera vez que recorre el paso 1 por pantallas (con Atrás), dos rondas de preguntas con avance y ánimo, las respuestas rápidas y la marca "Sin respuesta", el PDF y el guardado en el teléfono;
 - el motivo elegido con un toque ("Fiebre de 5 días de evolución"), que ninguna ronda de la IA puede cambiar;
 - la repregunta cuando el paciente responde solo "sí", los botones de enfermedades y la ocupación;
@@ -21,7 +21,8 @@ npm test
 - el borrado de la ficha guardada;
 - en el teléfono, que la grabación no use el reconocimiento de voz;
 - en computadora, la transcripción en vivo, volver a escuchar y grabar de nuevo (con un reconocimiento de voz simulado), y la grabación en un navegador sin reconocimiento de voz;
-- el aviso de alarma y el mensaje de error cuando la IA llega a su límite;
+- el aviso de alarma (con los botones para llamar y para buscar un hospital) y el mensaje de error cuando la IA llega a su límite;
+- la pantalla de emergencia: se llega desde el inicio, el encabezado y el tutorial, tiene los números 122, 123, 125 y 110, los enlaces a Google Maps y Waze, y cabe con letra grande en un teléfono de 360 px;
 - el tutorial de bienvenida (dos pruebas);
 - el enlace y el QR del servicio, el número de WhatsApp incompleto, y una ficha llenada por un familiar que muestra para quién es, quién la llenó y se envía al WhatsApp del servicio;
 - el consentimiento antes del primer envío a la IA (con "Volver" no se envía nada);
@@ -36,7 +37,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El comando compila la app, levanta la IA simulada en el puerto 3222 y la app en el 3100, y corre `tests/e2e/preconsulta.spec.mjs` (flujo completo), `tests/e2e/servicio.spec.mjs` (etapa 3) y `tests/e2e/tutorial.spec.mjs` (tutorial de bienvenida). En `preconsulta.spec.mjs` el tutorial y el consentimiento se marcan como vistos antes de cada prueba para que no tapen la pantalla.
+El comando compila la app, levanta la IA simulada en el puerto 3222 y la app en el 3100, y corre `tests/e2e/preconsulta.spec.mjs` (flujo completo), `tests/e2e/servicio.spec.mjs` (etapa 3), `tests/e2e/emergencia.spec.mjs` (pantalla de emergencia) y `tests/e2e/tutorial.spec.mjs` (tutorial de bienvenida). En `preconsulta.spec.mjs` el tutorial y el consentimiento se marcan como vistos antes de cada prueba para que no tapen la pantalla.
 
 **Auditoría de usabilidad** (`tests/auditoria/auditoria.mjs`): recorre la app como tres perfiles simulados y revisa accesibilidad, tamaño de botones y de letra. Cómo correrla y resultados en [auditoria.md](auditoria.md).
 

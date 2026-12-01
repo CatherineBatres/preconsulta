@@ -110,6 +110,13 @@ export default function Tutorial({ abierto, onCerrar, onElegirModo }) {
           </button>
         </div>
 
+        <a
+          href="/emergencia"
+          className="mx-6 mt-3 flex min-h-11 items-center justify-center rounded-xl border border-red-300 bg-red-50 px-3 text-center text-sm font-semibold text-red-800 hover:bg-red-100 focus:outline-none focus:ring-4 focus:ring-red-700/25"
+        >
+          ¿Es una emergencia? Toca aquí
+        </a>
+
         <div className="min-h-0 flex-1 overflow-y-auto px-6" tabIndex={0} aria-label="Contenido del tutorial" data-tutorial-contenido>
         {!ultima ? (
           <div className="mt-6 pb-2" aria-live="polite">

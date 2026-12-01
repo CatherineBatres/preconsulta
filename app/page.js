@@ -44,6 +44,7 @@ import { actualizarBase, borrarFichaGuardada, guardarFicha, leerFichaGuardada } 
 import { crearArchivoPdf, precargarPdf } from "@/lib/pdf";
 import { leerDestino, nombreDelDestino, QUIEN_LLENA } from "@/lib/destino";
 import { MAX_RONDAS } from "@/lib/preguntas";
+import { BotonesDeLlamada, BotonesDeMapa } from "./ayuda-urgente";
 
 const PASOS = ["Cuéntanos", "Preguntas", "Tu ficha"];
 const DATOS_VACIOS = { nombre: "", edad: "", sexo: "", contacto: "", ocupacion: "", municipio: "" };
@@ -1180,13 +1181,21 @@ export default function Home() {
               <p className="text-sm text-slate-600">Tu ficha médica antes de la cita</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => setTutorialAbierto(true)}
-            className="min-h-11 rounded-full border border-borde px-3.5 text-sm font-medium text-tinta transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-marca/25"
-          >
-            ¿Cómo funciona?
-          </button>
+          <div className="flex items-center gap-2">
+            <a
+              href="/emergencia"
+              className="flex min-h-11 items-center rounded-full bg-red-700 px-3.5 text-sm font-semibold text-white transition hover:bg-red-800 focus:outline-none focus:ring-4 focus:ring-red-700/30"
+            >
+              Emergencia
+            </a>
+            <button
+              type="button"
+              onClick={() => setTutorialAbierto(true)}
+              className="min-h-11 rounded-full border border-borde px-3.5 text-sm font-medium text-tinta transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-marca/25"
+            >
+              ¿Cómo funciona?
+            </button>
+          </div>
         </div>
       </header>
 
@@ -1250,9 +1259,13 @@ export default function Home() {
         </ol>
 
         {alarma && paso > 0 && (
-          <div role="alert" className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-red-900">
+          <div role="alert" className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-red-900" data-alarma>
             <p className="text-sm font-semibold">Busca atención médica ahora</p>
             <p className="mt-1 text-sm">{alarma}</p>
+            <div className="mt-3 flex flex-col gap-2">
+              <BotonesDeLlamada compacto />
+              <BotonesDeMapa />
+            </div>
           </div>
         )}
 
@@ -1285,10 +1298,22 @@ export default function Home() {
             <div key={pantalla} className="animar-entrada flex flex-col gap-5">
               {pantalla === "tipo" && (
                 <>
+                  <a
+                    href="/emergencia"
+                    className="flex min-h-16 items-center gap-3 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-red-950 transition hover:bg-red-100 focus:outline-none focus:ring-4 focus:ring-red-700/25"
+                    data-boton-emergencia
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-700 text-xl font-bold text-white" aria-hidden="true">
+                      !
+                    </span>
+                    <span className="min-w-0 leading-snug">
+                      <span className="block text-base font-semibold">Es una emergencia</span>
+                      <span className="block text-sm text-red-900">Llamar a una ambulancia o ir al hospital más cercano</span>
+                    </span>
+                  </a>
                   <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900">
-                    <strong className="font-semibold">No te responde un médico:</strong> armas tu ficha y tú se la
-                    envías. No da diagnósticos ni tratamientos. Si tienes una emergencia, busca atención médica de
-                    inmediato.
+                    <strong className="font-semibold">Si es una consulta normal, sigue aquí.</strong> No te responde
+                    un médico: armas tu ficha y tú se la envías. No da diagnósticos ni tratamientos.
                   </p>
                   <SelectorDeModo modo={modo} onElegir={elegirModo} deshabilitado={cargando} />
                   <SelectorQuienLlena valor={quienLlena} onElegir={setQuienLlena} deshabilitado={cargando} />
